@@ -1,0 +1,215 @@
+/* =====================================================================
+   Round 275 — application shell
+   One quiet chrome for every signed-in page: monochrome navigation with a single accent for "you are here",
+   one brand mark (rail), a breadcrumb that starts at Home, and an account menu instead of a crowded header.
+   Uses the R266 tokens and the R273 motion tokens only. Later sections of this file add the R275 report,
+   agency/portal and table work.
+   ===================================================================== */
+
+/* ---------- 1. navigation: monochrome icons, one accent ---------- */
+/* R268 gave every nav icon a hue by category; at rail size that read as noise. Icons now share the label's ink
+   and only the current page uses the accent. (The --tone tokens stay defined for any other use.) */
+:root:not(#_) .nav-rail a.nav-rail-item[data-tone] svg{color:currentColor!important;opacity:1!important}
+:root:not(#_) .nav-rail a.nav-rail-item{color:var(--ink-soft)!important;position:relative}
+:root:not(#_) .nav-rail a.nav-rail-item:hover{background:var(--surface-2)!important;color:var(--ink)!important}
+:root:not(#_) .nav-rail a.nav-rail-item.is-active{background:var(--accent-soft)!important;color:var(--accent-ink)!important}
+:root:not(#_) .nav-rail a.nav-rail-item.is-active::after{content:"";position:absolute;left:-8px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+:root:not(#_) .nav-panel a[data-tone] .np-ico{color:var(--ink-faint)!important;opacity:1!important}
+:root:not(#_) .nav-panel a[data-tone]:hover .np-ico{color:var(--ink-soft)!important}
+:root:not(#_) .nav-panel a[data-tone].is-active .np-ico{color:var(--accent)!important}
+:root:not(#_) .nav-panel a:not(.np-cta).is-active{background:var(--accent-soft)!important;color:var(--accent-ink)!important}
+:root[data-theme="dark"]:not(#_) .nav-panel a:not(.np-cta).is-active{color:var(--ink)!important}
+.nav-panel a:not(.np-cta):focus-visible,.nav-rail a.nav-rail-item:focus-visible,.dash-nav-label.np-group:focus-visible{outline:none;box-shadow:var(--focus-ring)!important}
+
+/* the "Audit a new site" shortcut: one quiet row instead of a promo card */
+:root:not(#_) .nav-panel .np-cta{display:grid!important;grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;margin:16px 0 4px!important;padding:10px!important;border:1px dashed var(--line-strong)!important;border-radius:var(--r-md)!important;background:transparent!important;color:var(--ink)!important;text-decoration:none}
+:root:not(#_) .nav-panel .np-cta:hover{border-style:solid!important;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))!important;background:var(--accent-soft)!important}
+:root:not(#_) .nav-panel .np-cta:focus-visible{outline:none;box-shadow:var(--focus-ring)!important}
+.np-cta-ico{grid-row:1/3;width:28px;height:28px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink)}
+.np-cta-ico svg{width:15px;height:15px}
+:root:not(#_) .nav-panel .np-cta .np-cta-t{font:var(--fw-semibold) var(--fs-sm)/1.25 var(--font-body)!important;color:var(--ink)!important}
+:root:not(#_) .nav-panel .np-cta .np-cta-s{margin:1px 0 0!important;font-size:var(--fs-xs)!important;line-height:1.3;color:var(--ink-soft)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 2. breadcrumb ---------- */
+.breadcrumb.bc-trail > .bc-home{gap:6px!important;font-weight:var(--fw-medium)!important;color:var(--ink-soft)!important}
+.breadcrumb.bc-trail > .bc-home svg{width:15px;height:15px;flex:none}
+.breadcrumb.bc-trail > .bc-home:hover{color:var(--ink)!important}
+@media (max-width:640px){.breadcrumb.bc-trail > .bc-home{font-size:0!important}.breadcrumb.bc-trail > .bc-home svg{width:17px;height:17px}}
+
+/* ---------- 3. header: account menu ---------- */
+.dash-user .email{display:none!important}               /* the email lives in the account menu now */
+.um{position:relative;flex:none;min-width:0}
+:root:not(#_) .um-btn{display:flex!important;align-items:center;gap:8px;height:var(--ctl-md);padding:0 8px 0 3px!important;margin:0;border:1px solid transparent!important;border-radius:var(--r-pill)!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font:var(--fw-semibold) var(--fs-sm)/1.2 var(--font-body)!important;cursor:pointer;max-width:240px;transform:none!important;transition:background var(--m-hover) var(--ease-std),border-color var(--m-hover) var(--ease-std)!important}
+:root:not(#_) .um-btn:hover,:root:not(#_) .um.is-open .um-btn{background:var(--surface-2)!important;border-color:var(--line)!important}
+:root:not(#_) .um-btn:focus-visible{outline:none;box-shadow:var(--focus-ring)!important}
+:root:not(#_) .um-btn .user-avatar{width:30px!important;height:30px!important;font-size:12px!important}
+.um-btn > div:not(.user-avatar){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.um-chev{width:14px;height:14px;flex:none;color:var(--ink-faint);transition:transform var(--m-hover) var(--ease-std)}
+.um.is-open .um-chev{transform:rotate(180deg)}
+.um-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:272px;padding:6px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--sh-lg);animation:um-in var(--m-pop) var(--ease-std)}
+.um-pop[hidden]{display:none}
+@keyframes um-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.um-id{display:grid;gap:2px;padding:10px 10px 8px}
+.um-id b{font:var(--fw-semibold) var(--fs-sm)/1.3 var(--font-body);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-id span{font-size:var(--fs-xs);color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-id .um-plan{justify-self:start;margin-top:6px;padding:2px 8px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line);font-weight:var(--fw-semibold);color:var(--ink-soft)}
+.um-id .um-plan[hidden]{display:none}
+.um-sep{height:1px;margin:4px 2px;background:var(--line)}
+.um-pop a[role="menuitem"],:root:not(#_) .um-pop .um-out{display:flex!important;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 10px!important;margin:0;border:0!important;border-radius:var(--r-sm)!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font:var(--fw-medium) var(--fs-sm)/1.2 var(--font-body)!important;text-align:left;text-decoration:none;cursor:pointer;transform:none!important;transition:background var(--m-micro) var(--ease-std)!important}
+.um-pop a[role="menuitem"] svg,.um-pop .um-out svg{width:16px;height:16px;flex:none;color:var(--ink-faint)}
+.um-pop a[role="menuitem"]:hover,.um-pop a[role="menuitem"]:focus-visible,:root:not(#_) .um-pop .um-out:hover,:root:not(#_) .um-pop .um-out:focus-visible{background:var(--surface-2)!important;outline:none}
+.um-pop a[role="menuitem"]:focus-visible,:root:not(#_) .um-pop .um-out:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)!important}
+.um-pop a[aria-current="page"]{color:var(--accent-ink)!important}
+.um-pop a[aria-current="page"] svg{color:var(--accent)}
+:root:not(#_) .um-pop .um-out{color:var(--fail-ink)!important}
+.um-pop .um-out svg{color:currentColor}
+/* organisation the account last opened (real data saved by agency.js / workspace.js) */
+.um-pop .um-org[hidden]{display:none!important}
+.um-pop a.um-org{min-height:48px!important;margin-top:2px}
+.um-org-mono{width:26px;height:26px;flex:none;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--surface-3);color:var(--ink);font:var(--fw-bold) 12px/1 var(--font-display)}
+.um-org-t{display:grid;min-width:0;line-height:1.25}
+.um-org-t small{font-size:11px;color:var(--ink-faint);font-weight:var(--fw-medium)}
+.um-org-t b{font-weight:var(--fw-semibold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-org-r{margin-left:auto;font-size:11px;color:var(--ink-soft);padding:2px 7px;border-radius:var(--r-pill);border:1px solid var(--line)}
+/* header balance: usage, bell, theme and account sit in one evenly spaced group */
+.dash-header .dash-user{gap:8px!important}
+@media (min-width:641px) and (max-width:1279px){.um-btn > div:not(.user-avatar){display:none}.um-btn{padding-right:6px!important}}
+@media (max-width:640px){
+  .um-btn > div:not(.user-avatar){display:none!important}
+  .um-chev{display:none}
+  :root:not(#_) .um-btn{padding:0!important;border:0!important}
+  .um-pop{position:fixed;left:12px;right:12px;top:60px;width:auto}
+}
+@media (prefers-reduced-motion:reduce){.um-pop{animation:none}.um-chev{transition:none}}
+@media print{.um,.um-pop{display:none!important}}
+
+/* ---------- 4. phone and tablet menu bar ---------- */
+@media (max-width:900px){
+  :root:not(#_) .np-toggle{min-height:44px!important;padding:6px 12px 6px 6px!important;box-shadow:none!important;display:flex!important;align-items:center;gap:10px}
+  :root:not(#_) .np-toggle .np-toggle-ico{width:32px;height:32px}
+  :root:not(#_) .np-toggle .np-toggle-s{margin-left:auto;font:var(--fw-medium) var(--fs-xs)/1 var(--font-body)!important;color:var(--ink-soft)!important}
+  :root:not(#_) .np-toggle:focus-visible{outline:none;box-shadow:var(--focus-ring)!important}
+  :root:not(#_) .nav-rail a.nav-rail-item.is-active::after{display:none}
+}
+
+/* ---------- 5. dashboard fixes found in the R275 audit ---------- */
+/* the "Website URL" label on the light-mode promo card was #111827 on the accent (about 2.6:1) */
+:root:not([data-theme="dark"]):not(#_) .dash-main .hd-promo label{color:#fff!important}
+
+/* =====================================================================
+   6. Reports list (reports.html)
+   The score leads each row in a tier-tinted tile; the pill names the tier in words; colour is never the
+   only signal. Tiers are scoreTier()'s: Good 80+, Needs work 50-79, Critical under 50.
+   ===================================================================== */
+:root:not(#_) .report-row{border:1px solid var(--line)!important;border-radius:var(--r-lg)!important;box-shadow:none!important;padding:14px 16px!important;gap:14px!important}
+:root:not(#_) .report-row:hover{transform:none!important;border-color:var(--line-strong)!important;box-shadow:var(--sh-sm)!important}
+:root:not(#_) .report-row:focus-visible{outline:none;box-shadow:var(--focus-ring)!important}
+:root:not(#_) .report-row:not(.report-row--failed)::before{display:none!important}
+:root:not(#_) .rr-tile{width:48px;height:48px;border-radius:var(--r-md);box-shadow:none;font:var(--fw-bold) 18px/1 var(--font-display);color:var(--ink-soft);background:var(--surface-2);border:1px solid var(--line)}
+:root:not(#_) .rr-tile--score b{font:inherit;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+:root:not(#_) .rr-tile--good{background:var(--pass-bg);color:var(--pass-ink);border-color:color-mix(in srgb,var(--pass) 30%,transparent)}
+:root:not(#_) .rr-tile--mid{background:var(--warn-bg);color:var(--amber-ink);border-color:color-mix(in srgb,var(--amber) 30%,transparent)}
+:root:not(#_) :is(.rr-tile--bad,.rr-tile--failed){background:var(--fail-bg);color:var(--fail-ink);border-color:color-mix(in srgb,var(--fail) 30%,transparent)}
+:root:not(#_) .report-row :is(.row-star,.row-copy,.row-delete,.row-retry){color:var(--ink-faint)!important;transition:color var(--m-hover) var(--ease-std),background var(--m-hover) var(--ease-std)!important}
+:root:not(#_) .report-row :is(.row-star,.row-copy,.row-delete,.row-retry):hover{color:var(--ink)!important;background:var(--surface-2)!important}
+:root:not(#_) .report-row .row-star.is-on{color:var(--amber)!important}
+@media (max-width:720px){:root:not(#_) .rr-tile{width:40px;height:40px;font-size:15px}}
+
+/* overview: one headline number per idea, icons removed from the KPI labels (they were the same glyph four times) */
+#overview-gauge-row .metric-card-icon{display:none!important}
+
+/* "Needs attention": a clear but calm notice — a red rule and red heading, not a pink slab */
+:root:not(#_) #attention-banner .category-card{background:var(--card)!important;border:1px solid var(--line)!important;border-left:3px solid var(--fail)!important;border-radius:var(--r-lg)!important;box-shadow:none!important;padding:14px 18px!important}
+:root:not(#_) #attention-banner .category-head h3{font:var(--fw-semibold) var(--fs-base)/1.3 var(--font-body)!important;display:flex;align-items:center;gap:8px}
+#attention-banner .attention-item a{color:var(--ink)!important;text-decoration:none!important}
+#attention-banner .attention-item a:hover{text-decoration:underline!important}
+:root:not(#_) .overview-card .metrics-row .metric-card-label{white-space:normal!important;line-height:1.3}
+
+/* =====================================================================
+   7. Report detail (report-detail.html)
+   ===================================================================== */
+/* urgent domain/SSL card: same calm notice treatment as the reports-list banner */
+:root:not(#_) .urgent-card{background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important;border-left:3px solid var(--fail)!important;border-radius:var(--r-lg)!important;box-shadow:none!important}
+:root:not(#_) .urgent-card .category-head h3{color:var(--fail-ink)!important;font:var(--fw-semibold) var(--fs-base)/1.3 var(--font-body)!important}
+:root:not(#_) .urgent-card .findings-list > *{box-shadow:none!important}
+
+/* =====================================================================
+   8. Agency dashboard, client workspace and client portal
+   Who-can-see-this is shown in words, not only by colour: a "Team view" tag with the shared counts for staff,
+   a "Client portal" tag for clients. (The server decides what a client receives; this is labelling only.)
+   ===================================================================== */
+.ws-audience{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);color:var(--ink-soft);font-size:var(--fs-sm);line-height:1.45}
+.ws-aud-tag{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:var(--r-pill);font:var(--fw-semibold) var(--fs-xs)/1.2 var(--font-body);letter-spacing:.01em}
+.ws-aud-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ws-audience.is-team .ws-aud-tag{background:var(--card);border:1px solid var(--line-strong);color:var(--ink)}
+.ws-audience.is-client{background:var(--pass-bg);border-color:color-mix(in srgb,var(--pass) 30%,var(--line));color:var(--ink)}
+.ws-audience.is-client .ws-aud-tag{background:var(--card);border:1px solid color-mix(in srgb,var(--pass) 40%,var(--line));color:var(--pass-ink)}
+/* the workspace/organisation header: a hairline card, no coloured top bar (brand colour stays on the monogram) */
+:root:not(#_) .ag-head:not([style*="--ag-brand"]){border-top-width:1px!important;border-top-color:var(--line)!important;box-shadow:none!important}
+/* a client portal keeps the agency brand colour on its top edge (white-label) */
+/* client search was rendering 20px tall */
+:root:not(#_) .ag-search input{height:var(--ctl-md)!important;min-height:var(--ctl-md)!important;border-radius:var(--r-md)!important}
+
+/* =====================================================================
+   9. Responsive tables
+   Citation Gap at tablet widths (641-1100px): the 6-column table clipped "Engines" and hid "What to do"
+   behind a sideways scroll with no cue. Each source becomes a compact row card: source on top, the four
+   facts in one line of labelled cells, the advice underneath. Phones keep the R274 stacked layout.
+   ===================================================================== */
+@media (min-width:641px) and (max-width:1100px){
+  #cg-out .np-wrap:has(> table.is-stackable){overflow:visible!important;border:0!important;margin-top:14px!important}
+  #cg-out table.is-stackable{min-width:0!important;width:100%;border-collapse:separate;border-spacing:0}
+  #cg-out table.is-stackable thead{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #cg-out table.is-stackable tbody{display:grid;gap:10px}
+  #cg-out table.is-stackable tr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1.3fr);gap:10px 18px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card)}
+  #cg-out table.is-stackable tr:hover{background:var(--card)!important;border-color:var(--line-strong)}
+  #cg-out table.is-stackable td{display:block!important;padding:0!important;border:0!important;min-width:0!important;width:auto!important;text-align:left!important;white-space:normal!important;font-size:var(--fs-sm)}
+  #cg-out table.is-stackable td::before{content:attr(data-label);display:block;margin:0 0 3px;font:var(--fw-semibold) 11px/1.3 var(--font-body);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+  #cg-out table.is-stackable td:first-child{grid-column:1/-1;font-weight:var(--fw-semibold);font-size:var(--fs-base)}
+  #cg-out table.is-stackable td:first-child::before{display:none}
+  #cg-out table.is-stackable td:first-child .aiv-dom{display:block;margin-top:2px;font-weight:var(--fw-regular)}
+  #cg-out table.is-stackable td:last-child{grid-column:1/-1;padding-top:10px!important;border-top:1px solid var(--line)!important}
+}
+/* Local Rank Grid (and every live-check form): selects fill their field, so "3 × 3 (9 points)" no longer runs under the arrow */
+:root:not(#_) .aiv-form .aiv-form-body .field select{width:100%!important;min-width:0;max-width:none!important}
+.aiv-form .ft-note + .aiv-form-body{margin-top:12px}
+
+/* =====================================================================
+   10. Motion (R275): no bounce, no looping decoration. State changes keep their short transitions.
+   ===================================================================== */
+:root:not(#_) .sc-ico{animation:none!important}                 /* overshooting "pop" on result icons */
+:root:not(#_) .chat-greeting-spark{animation:none!important}    /* endlessly floating sparkle */
+:root:not(#_) .px-live i{animation:none!important}              /* endlessly pinging "Live" dot: the word says it */
+
+/* R275 a11y: empty-state hint rendered as a list item inside .ft-checks (was a <p> directly in <ul>) */
+.ft-checks > li.ft-note{display:block;padding:4px 2px}
+
+/* R275 responsive: report-detail section tabs become one horizontal, scrollable strip on tablet/phone
+   (they stacked as a ~330px vertical list above the report). */
+@media (max-width:900px){
+  :root:not(#_) #report-sub-nav{padding:6px!important}
+  :root:not(#_) #report-sub-nav .dash-nav-label{display:none}
+  :root:not(#_) #report-sub-nav .report-tabs--sidebar{flex:1 1 auto;min-width:0;max-width:100%;flex-direction:row;flex-wrap:nowrap;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  :root:not(#_) #report-sub-nav .report-tabs--sidebar::-webkit-scrollbar{display:none}
+  :root:not(#_) #report-sub-nav .report-tab{width:auto;flex:none;white-space:nowrap;padding:8px 10px;min-height:36px}
+}
+
+/* R275 responsive: on phones a free-tool input header (eyebrow + title + Format/Clear/Example buttons)
+   squeezed the title to one word per line; the actions take their own row instead. */
+@media (max-width:520px){
+  :root:not(#_) .ft-form .category-head{flex-wrap:wrap;row-gap:10px}
+  :root:not(#_) .ft-form .category-head > .ft-actions{flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap}
+}
+
+/* R275 a11y: syntax colours inside the always-dark diagnostics code pane used the light-theme palette (2.7–3.5:1).
+   Same hues as the dark theme, so the pane reads the same in both themes. */
+#ft-report .dx-pane .hl-t{color:#93C5FD}#ft-report .dx-pane .hl-a{color:#D8B4FE}#ft-report .dx-pane .hl-s{color:#6EE7B7}
+#ft-report .dx-pane .hl-c{color:#94A3B8}#ft-report .dx-pane .hl-k{color:#FCD34D}
+
+/* R275 responsive: numeric cells kept right alignment (td.is-num, !important) after phone tables stack into
+   labelled rows, so "Errors 6" floated right under the site name. Stacked cells read left to right. */
+@media (max-width:640px){.dash-main table.is-stackable td.is-num,.dash-main table.is-stackable th.is-num{text-align:left!important}}
+
+/* R275 a11y: the login wordmark's cyan "Audit" is made for the dark login panel; on the light account-action
+   page it was 2.0:1. There it uses the accent, like the app wordmark. */
+.lg-brand.is-on-light span{color:var(--accent)}

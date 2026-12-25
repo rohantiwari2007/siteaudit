@@ -1,0 +1,196 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A profile text field, if present, must be a string of sane length.
+    function shortText(d, k) { return !(k in d) || (d[k] is string && d[k].size() <= 1000); }
+
+    // ---- users/{uid} ----
+    // The profile doc is created server-side by the onUserCreate auth
+    // trigger the instant someone signs up — so the client never needs
+    // "create" here at all (and shouldn't have it: creating is exactly
+    // where the billing/quota defaults get set). Clients may only update
+    // their own doc, and never the fields that control billing/quota —
+    // those are only ever written by Cloud Functions (onUserCreate,
+    // createReport, the Stripe webhook, resetMonthlyUsage), which run
+    // with Admin privileges and bypass these rules entirely.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      allow create: if false;
+
+      // Allowlist, not denylist: a client may only touch the profile fields the Profile and Subscription pages
+      // actually edit. Everything that controls plan, quota, billing or usage (plan, *Used, dailyUsage, sites,
+      // trial*, customLimits, stripe*, ...) is therefore unwritable from the browser by construction.
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['displayName', 'company', 'phone', 'photoURL', 'photoStoragePath', 'gaPropertyId', 'google', 'requestedPlan', 'requestedBilling', 'requestedTrial', 'enterpriseRequest', 'reportBrand'])
+        // the stored Google connection can be removed, never replaced or forged
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['google']) || !('google' in request.resource.data))
+        && (!('requestedPlan' in request.resource.data) || request.resource.data.requestedPlan in ['starter', 'growth', 'enterprise'])
+        && (!('requestedBilling' in request.resource.data) || request.resource.data.requestedBilling in ['monthly', 'annual'])
+        && (!('requestedTrial' in request.resource.data) || request.resource.data.requestedTrial is bool)
+        && (!('reportBrand' in request.resource.data) || brandOk(request.resource.data.reportBrand))
+        && shortText(request.resource.data, 'displayName') && shortText(request.resource.data, 'company') && shortText(request.resource.data, 'phone')
+        && shortText(request.resource.data, 'photoURL') && shortText(request.resource.data, 'photoStoragePath') && shortText(request.resource.data, 'gaPropertyId');
+      allow delete: if false;
+    }
+
+    // PDF report branding (Profile > Report branding): four short strings, colour as #rrggbb.
+    function brandOk(b) {
+      return b is map && b.keys().hasOnly(['name', 'color', 'contact', 'footer'])
+        && (!('name' in b) || (b.name is string && b.name.size() <= 80))
+        && (!('color' in b) || (b.color is string && b.color.matches('^#[0-9a-fA-F]{6}$')))
+        && (!('contact' in b) || (b.contact is string && b.contact.size() <= 120))
+        && (!('footer' in b) || (b.footer is string && b.footer.size() <= 160));
+    }
+
+    // ---- reports/{reportId} ----
+    // Read/delete your own reports freely. NO client "create" — reports
+    // are only ever created by the createReport() callable function
+    // (Admin SDK, bypasses rules), which is what actually enforces the
+    // plan quota atomically. Allowing a direct client create here would
+    // let anyone bypass that check by writing straight to Firestore.
+    // Public read is allowed ONLY when isPublic == true — that flag can
+    // only ever be flipped by the setReportPublic() callable (Admin SDK),
+    // never by a direct client write (update stays "if false" below).
+    match /reports/{reportId} {
+      allow read: if (request.auth != null && request.auth.uid == resource.data.ownerId)
+        || resource.data.isPublic == true
+        || orgStaff(resource.data.get('orgId', null))
+        || orgClientSees(resource.data);
+      allow delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      allow create: if false;
+      allow update: if false; // only analyzeReport / setReportPublic (Admin SDK) update this
+    }
+
+    // ---- Round 271: organisations and client workspaces ----
+    // Everything under orgs/ is read and written only by the orgApi callable (Admin SDK), which checks the caller's
+    // role for each action. The rules below only add read access to reports that were added to an organisation:
+    // team members (owner..viewer) can open them; a client can open one only if it was shared with them
+    // (clientVisible) and belongs to a workspace they were given.
+    function orgMemberDoc(orgId) { return /databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid); }
+    function orgStaff(orgId) {
+      return request.auth != null && orgId is string && exists(orgMemberDoc(orgId))
+        && get(orgMemberDoc(orgId)).data.role in ['owner', 'admin', 'manager', 'analyst', 'viewer'];
+    }
+    function orgClientSees(d) {
+      return request.auth != null && d.get('orgId', null) is string && d.get('clientVisible', false) == true
+        && exists(orgMemberDoc(d.orgId))
+        && get(orgMemberDoc(d.orgId)).data.role == 'client'
+        && d.get('workspaceId', '') in get(orgMemberDoc(d.orgId)).data.workspaceIds;
+    }
+    match /orgs/{orgId} {
+      allow read, write: if false;
+      match /{rest=**} { allow read, write: if false; }
+    }
+    // Which organisations you belong to (server-written index); you can read only your own.
+    match /memberships/{uid} { allow read: if request.auth != null && request.auth.uid == uid; allow write: if false; }
+    // In-app notifications: server-written; you can read yours and only mark them read.
+    match /users/{uid}/notifications/{id} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
+        && request.resource.data.readAt is number;
+      allow create, delete: if false;
+    }
+
+    // ---- trackedSites/{id} ----
+    // A tracked site gets an automatic weekly report. Same pattern as
+    // reports: read/delete your own, but creation only ever happens
+    // through the trackSite() callable (which validates the URL and
+    // checks for duplicates first) — never a direct client write.
+    match /trackedSites/{id} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      allow create: if false;
+      allow update: if false; // only runTrackedAudits (Admin SDK) updates lastRunAt
+    }
+
+    // ---- aiVisibilityRuns/{id} ----
+    // Saved AI Visibility Tracker runs. Written only by the runAiVisibility() callable (Admin SDK);
+    // you can read and delete your own.
+    match /aiVisibilityRuns/{id} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      allow create, update: if false;
+    }
+
+    // ---- checklist/{id}: a person's own to-do list. Clients may create/update/delete their own items, field by field. ----
+    function ckStr(d, k, n) { return k in d && d[k] is string && d[k].size() <= n; }
+    function ckOpt(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+    function ckOk(d) {
+      return d.keys().hasOnly(['ownerId','title','note','fix','tool','toolPage','site','level','priority','effort','status','due','dedupeKey','createdAt','updatedAt','doneAt'])
+        && d.ownerId == request.auth.uid
+        && ckStr(d, 'title', 240) && d.title.size() >= 1
+        && ckOpt(d, 'note', 2000) && ckOpt(d, 'fix', 1200) && ckOpt(d, 'tool', 120) && ckOpt(d, 'toolPage', 120)
+        && ckOpt(d, 'site', 200) && ckOpt(d, 'due', 10) && ckOpt(d, 'dedupeKey', 200)
+        && d.level in ['bad','warn','info','custom']
+        && d.priority in ['high','medium','low']
+        && d.effort in ['quick','medium','heavy']
+        && d.status in ['todo','doing','done']
+        && d.createdAt is number && d.updatedAt is number
+        && (!('doneAt' in d) || d.doneAt == null || d.doneAt is number);
+    }
+    match /checklist/{id} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      allow create: if request.auth != null && ckOk(request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == resource.data.ownerId && ckOk(request.resource.data);
+      allow delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
+    }
+
+    // ---- config/features: the admin's tool switches and banner. Signed-in users can read it (to show "switched off"); only adminApi writes. ----
+    match /config/features { allow read: if request.auth != null; allow write: if false; }
+    // ---- adminAudit: server only. ----
+    match /adminAudit/{id} { allow read, write: if false; }
+
+    // ---- payments / invoices: written only by the Razorpay callables and webhook (Admin SDK). You can read your own. ----
+    match /payments/{id} { allow read: if request.auth != null && request.auth.uid == resource.data.ownerId; allow write: if false; }
+    match /invoices/{id} { allow read: if request.auth != null && request.auth.uid == resource.data.ownerId; allow write: if false; }
+
+    // ---- usageEvents: the Usage page ledger. Server-written only; you can read your own. ----
+    match /usageEvents/{id} { allow read: if request.auth != null && request.auth.uid == resource.data.ownerId; allow write: if false; }
+
+    // ---- serpSnapshots / localGrids / competitorSnapshots ----
+    // Written only by runSerpTracker / runLocalGrid / snapshotCompetitors (Admin SDK); read and delete your own.
+    match /serpSnapshots/{id} { allow read, delete: if request.auth != null && request.auth.uid == resource.data.ownerId; allow create, update: if false; }
+    match /localGrids/{id} { allow read, delete: if request.auth != null && request.auth.uid == resource.data.ownerId; allow create, update: if false; }
+    match /competitorSnapshots/{id} { allow read, delete: if request.auth != null && request.auth.uid == resource.data.ownerId; allow create, update: if false; }
+
+    // ---- chats/{chatId} + chats/{chatId}/messages/{messageId} ----
+    // The AI chat feature. Read your own chats/messages freely (the
+    // sidebar and message history are rendered straight from these
+    // reads, no callable round-trip needed). NO client write anywhere
+    // here — every message is written by the sendChatMessage callable
+    // (Admin SDK) right after it actually gets a reply from Claude, and
+    // a chat doc is only ever created/updated/deleted by sendChatMessage
+    // / deleteChat. This guarantees the assistant role in a chat only
+    // ever holds a real model response, never something the client
+    // injected directly.
+    match /chats/{chatId} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      allow create, update, delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if request.auth != null
+          && get(/databases/$(database)/documents/chats/$(chatId)).data.ownerId == request.auth.uid;
+        allow create, update, delete: if false;
+      }
+    }
+
+    // ---- mail/{id} ----
+    // Written only by the Cloud Function score-drop alert (Admin SDK),
+    // and read only by the Trigger Email extension itself (which also
+    // uses Admin SDK, bypassing these rules) — no client access at all.
+    match /mail/{id} {
+      allow read, write: if false;
+    }
+
+    // ---- rate_limits / otp_codes / anything internal ----
+    // Nothing under here should ever be touched by a client directly.
+    match /rate_limits/{doc} {
+      allow read, write: if false;
+    }
+  }
+}

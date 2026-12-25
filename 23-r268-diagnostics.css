@@ -1,0 +1,165 @@
+/* Round 268 — diagnostic report framework (js/diag-report.js), used by every free tool's #ft-report.
+   New dx-* classes only; the few shared rp-* hooks (rp-group, rp-n, rp-fix, rp-why) are restyled here
+   inside #ft-report and nowhere else. R279: also inside the report page's Findings tab (#sa-findings), which renders the
+   same diag-report markup and was showing it unstyled (native buttons, unstyled finding rows). */
+
+:is(#ft-report,#sa-findings){
+  --dx-crit:#991B1B;--dx-high:#B91C1C;--dx-med:#92400E;--dx-low:#475569;--dx-info:#0E7490;--dx-ok:#166534;
+  --dx-crit-bg:color-mix(in srgb,#991B1B 10%,var(--card));--dx-high-bg:color-mix(in srgb,#DC2626 9%,var(--card));
+  --dx-med-bg:color-mix(in srgb,#F59E0B 14%,var(--card));--dx-low-bg:color-mix(in srgb,#64748B 11%,var(--card));
+  --dx-info-bg:color-mix(in srgb,#0E7490 10%,var(--card));
+  --dx-hair:color-mix(in srgb,var(--line) 70%,transparent)
+}
+:root[data-theme="dark"] :is(#ft-report,#sa-findings){--dx-crit:#FCA5A5;--dx-high:#F87171;--dx-med:#FBBF24;--dx-low:#94A3B8;--dx-info:#67E8F9;--dx-ok:#4ADE80}
+
+/* overview: header, KPI cards and charts moved to 25-r269-reports.css (r269) */
+
+/* executive summary */
+:is(#ft-report,#sa-findings) .dx-exec{margin:14px 0 0;padding:14px 16px;border-radius:var(--r-lg);background:var(--surface-2);display:grid;gap:4px}
+:is(#ft-report,#sa-findings) .dx-exec h4{margin:0 0 4px;font:700 13px/1.2 var(--font-display);color:var(--ink)}
+:is(#ft-report,#sa-findings) .dx-exec p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-soft)}
+:is(#ft-report,#sa-findings) .dx-exec b{display:inline-block;min-width:76px;color:var(--ink);font-weight:600}
+
+/* toolbar */
+:is(#ft-report,#sa-findings) .dx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 4px}
+:is(#ft-report,#sa-findings) .dx-seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--surface-2);gap:2px;flex-wrap:wrap}
+:is(#ft-report,#sa-findings) .dx-seg button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:7px;font:600 12.5px/1 var(--font-body);color:var(--ink-soft)}
+:is(#ft-report,#sa-findings) .dx-seg button span{font-size:11.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+:is(#ft-report,#sa-findings) .dx-seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.08)}
+:is(#ft-report,#sa-findings) .dx-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+:is(#ft-report,#sa-findings) .dx-sel,:is(#ft-report,#sa-findings) .dx-search input,.lk-tools .dx-sel,.lk-tools .dx-search input{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:500 13px/1 var(--font-body);padding:0 10px}
+:is(#ft-report,#sa-findings) .dx-search,.lk-tools .dx-search{flex:1 1 180px;max-width:280px}:is(#ft-report,#sa-findings) .dx-search input,.lk-tools .dx-search input{width:100%}
+:is(#ft-report,#sa-findings) .dx-lnk{all:unset;cursor:pointer;font:600 12.5px/1 var(--font-body);color:var(--accent);padding:6px 4px}
+:is(#ft-report,#sa-findings) .dx-lnk:hover{text-decoration:underline}:is(#ft-report,#sa-findings) .dx-lnk:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+:is(#ft-report,#sa-findings) .dx-none{margin:12px 0;padding:14px;border-radius:var(--r-md);background:var(--surface-2);font-size:13.5px;color:var(--ink-soft);text-align:center}
+
+/* finding groups + cards */
+:is(#ft-report,#sa-findings) .rp-group{margin-top:18px}
+:is(#ft-report,#sa-findings) .rp-group > h4{font:700 12px/1.2 var(--font-body)!important;letter-spacing:.06em}
+:is(#ft-report,#sa-findings) .rp-group.is-info > h4 > span{background:var(--dx-info)}
+:is(#ft-report,#sa-findings) ol.dx-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+:is(#ft-report,#sa-findings) ol.dx-list > li.dx-f{display:block!important;padding:0!important;border:1px solid var(--line)!important;border-left-width:1px!important;border-radius:var(--r-md)!important;background:var(--card);overflow:hidden;box-shadow:none!important}
+:is(#ft-report,#sa-findings) .dx-f[hidden]{display:none!important}
+:is(#ft-report,#sa-findings) .dx-f > details > summary{margin:0;font:inherit;text-transform:none;letter-spacing:normal;color:inherit;list-style:none;cursor:pointer;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:11px 14px;position:relative}
+:is(#ft-report,#sa-findings) .dx-f > details > summary::-webkit-details-marker{display:none}
+:is(#ft-report,#sa-findings) .dx-f > details > summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--ink-faint);border-bottom:2px solid var(--ink-faint);transform:rotate(45deg);margin:0 2px 3px 4px;transition:transform var(--dur-fast) var(--ease)}
+:is(#ft-report,#sa-findings) .dx-f > details[open] > summary::after{transform:rotate(225deg);margin-bottom:-3px}
+:is(#ft-report,#sa-findings) .dx-f > details > summary:hover{background:var(--surface-2)}
+:is(#ft-report,#sa-findings) .dx-f > details > summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+:is(#ft-report,#sa-findings) .dx-f.is-critical{box-shadow:inset 3px 0 0 var(--dx-crit)!important}
+:is(#ft-report,#sa-findings) .dx-f.is-high{box-shadow:inset 3px 0 0 var(--dx-high)!important}
+:is(#ft-report,#sa-findings) .dx-f.is-medium{box-shadow:inset 3px 0 0 var(--dx-med)!important}
+:is(#ft-report,#sa-findings) .dx-f.is-low{box-shadow:inset 3px 0 0 var(--dx-low)!important}
+:is(#ft-report,#sa-findings) .dx-f.is-info{box-shadow:inset 3px 0 0 var(--dx-info)!important}
+:is(#ft-report,#sa-findings) .dx-f[data-st] .dx-ft{color:var(--ink-soft)}
+:is(#ft-report,#sa-findings) .dx-f .rp-n{width:22px;height:22px;font-size:11px}
+:is(#ft-report,#sa-findings) .dx-sev{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;font:700 11px/1 var(--font-body);letter-spacing:.02em;white-space:nowrap}
+:is(#ft-report,#sa-findings) .dx-sev.is-critical{background:var(--dx-crit);color:#fff}
+:is(#ft-report,#sa-findings) .dx-sev.is-high{background:var(--dx-high-bg);color:var(--dx-high)}
+:is(#ft-report,#sa-findings) .dx-sev.is-medium{background:var(--dx-med-bg);color:var(--dx-med)}
+:is(#ft-report,#sa-findings) .dx-sev.is-low{background:var(--dx-low-bg);color:var(--dx-low)}
+:is(#ft-report,#sa-findings) .dx-sev.is-info{background:var(--dx-info-bg);color:var(--dx-info)}
+:root[data-theme="dark"] :is(#ft-report,#sa-findings) .dx-sev.is-critical{color:#450a0a}
+:is(#ft-report,#sa-findings) .dx-ft{font:600 14px/1.4 var(--font-body);color:var(--ink);min-width:0}
+:is(#ft-report,#sa-findings) .dx-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+:is(#ft-report,#sa-findings) .dx-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:5px;background:var(--surface-2);font:600 11px/1 var(--font-body);color:var(--ink-soft);white-space:nowrap}
+:is(#ft-report,#sa-findings) .dx-tag.is-n{background:none;border:1px solid var(--line)}
+:is(#ft-report,#sa-findings) .dx-tag.is-still{background:var(--dx-med-bg);color:var(--dx-med)}
+:is(#ft-report,#sa-findings) .dx-fb{padding:4px 16px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;border-top:1px solid var(--dx-hair)}
+:is(#ft-report,#sa-findings) .dx-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;padding-top:12px}
+:is(#ft-report,#sa-findings) .dx-sec h5{margin:0 0 5px;font:700 11px/1.2 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);display:flex;align-items:center;gap:8px}
+:is(#ft-report,#sa-findings) .dx-sec h5 span{font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink-soft)}
+:is(#ft-report,#sa-findings) .dx-sec p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-soft)}
+:is(#ft-report,#sa-findings) .dx-sec p + p{margin-top:6px}
+:is(#ft-report,#sa-findings) .dx-small{font-size:12.5px!important;color:var(--ink-soft)!important}
+:is(#ft-report,#sa-findings) .dx-small b,:is(#ft-report,#sa-findings) .dx-sec p b{color:var(--ink);font-weight:600;margin-right:4px}
+:is(#ft-report,#sa-findings) .dx-kind{display:inline-block;margin-top:6px!important;padding:2px 8px;border-radius:5px;font-size:11.5px!important;font-weight:600;background:var(--surface-2)}
+:is(#ft-report,#sa-findings) .dx-kind.is-verified{background:color-mix(in srgb,var(--dx-ok) 12%,var(--card));color:var(--dx-ok)!important}
+:is(#ft-report,#sa-findings) .dx-kind.is-probable{background:var(--dx-med-bg);color:var(--dx-med)!important}
+:is(#ft-report,#sa-findings) .rp-why{border:0!important;padding:0!important;background:none!important}
+:is(#ft-report,#sa-findings) .dx-fix .rp-fix{margin:0!important;color:var(--ink)!important}
+:is(#ft-report,#sa-findings) .dx-fix .rp-fix b{color:var(--accent)}
+:is(#ft-report,#sa-findings) .dx-steps{margin:8px 0 0;padding-left:20px;font-size:13.5px;line-height:1.55;color:var(--ink-soft)}
+:is(#ft-report,#sa-findings) .dx-steps li{margin:2px 0}
+
+/* evidence table */
+:is(#ft-report,#sa-findings) .dx-tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-sm)}
+:is(#ft-report,#sa-findings) table.dx-t{width:100%;border-collapse:collapse;font-size:12.5px;margin:0;background:var(--card)}
+:is(#ft-report,#sa-findings) .dx-t th{padding:7px 10px;text-align:left;font:600 11px/1.2 var(--font-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-faint);background:var(--surface-2);border-bottom:1px solid var(--line);white-space:nowrap}
+:is(#ft-report,#sa-findings) .dx-t td{padding:7px 10px;border-bottom:1px solid var(--dx-hair);vertical-align:top;color:var(--ink-soft);max-width:360px;overflow-wrap:anywhere}
+:is(#ft-report,#sa-findings) .dx-t tbody tr:last-child td{border-bottom:0}
+:is(#ft-report,#sa-findings) .dx-code-i{font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:var(--surface-2);padding:1px 5px;border-radius:4px;white-space:pre-wrap;word-break:break-all}
+:is(#ft-report,#sa-findings) .dx-cur{color:var(--dx-high);font-weight:600}
+:is(#ft-report,#sa-findings) .dx-exp{color:var(--dx-ok);font-weight:600}
+:is(#ft-report,#sa-findings) .dx-url{color:var(--accent);text-decoration:none;word-break:break-all}
+:is(#ft-report,#sa-findings) .dx-url:hover{text-decoration:underline}
+:is(#ft-report,#sa-findings) .dx-dash{color:var(--ink-faint)}
+
+/* code before/after */
+:is(#ft-report,#sa-findings) .dx-code{display:grid;gap:8px;margin-top:10px}
+:is(#ft-report,#sa-findings) .dx-code.is-2{grid-template-columns:1fr 1fr}
+:is(#ft-report,#sa-findings) .dx-pane{border-radius:var(--r-sm);overflow:hidden;border:1px solid #1E293B;background:#0F172A;min-width:0}
+:is(#ft-report,#sa-findings) .dx-pane-h{display:flex;align-items:center;justify-content:space-between;padding:5px 6px 5px 10px;font:600 11px/1 var(--font-body);letter-spacing:.05em;text-transform:uppercase;color:#94A3B8;border-bottom:1px solid #1E293B}
+:is(#ft-report,#sa-findings) .dx-pane.is-before .dx-pane-h span{color:#FCA5A5}:is(#ft-report,#sa-findings) .dx-pane.is-after .dx-pane-h span{color:#86EFAC}
+:is(#ft-report,#sa-findings) .dx-pane pre{margin:0;padding:10px 12px;overflow:auto;max-height:260px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#E2E8F0;white-space:pre-wrap;word-break:break-word}
+:is(#ft-report,#sa-findings) .dx-copy{all:unset;cursor:pointer;padding:3px 8px;border-radius:5px;font:600 11px/1 var(--font-body);color:#CBD5E1;background:#1E293B;text-transform:none;letter-spacing:0}
+:is(#ft-report,#sa-findings) .dx-copy:hover{background:#334155;color:#fff}:is(#ft-report,#sa-findings) .dx-copy:focus-visible{outline:2px solid #93C5FD}
+
+/* actions */
+:is(#ft-report,#sa-findings) .dx-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:12px;border-top:1px dashed var(--dx-hair)}
+:is(#ft-report,#sa-findings) .dx-acts .rp-meta{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0!important}
+:is(#ft-report,#sa-findings) .dx-btn{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);font:600 12px/1 var(--font-body);color:var(--ink);cursor:pointer;text-decoration:none}
+:is(#ft-report,#sa-findings) .dx-btn:hover{background:var(--surface-2)}
+:is(#ft-report,#sa-findings) .dx-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--dx-ok) 12%,var(--card));border-color:color-mix(in srgb,var(--dx-ok) 35%,var(--line));color:var(--dx-ok)}
+:is(#ft-report,#sa-findings) .dx-btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* resolved, coverage, limitations, action plan, exports */
+:is(#ft-report,#sa-findings) .dx-resolved{margin-top:18px;padding:12px 14px;border-radius:var(--r-md);border:1px solid color-mix(in srgb,var(--dx-ok) 30%,var(--line));background:color-mix(in srgb,var(--dx-ok) 5%,var(--card))}
+:is(#ft-report,#sa-findings) .dx-resolved h4{margin:0 0 8px;font:700 13px/1.2 var(--font-display);color:var(--dx-ok);display:flex;gap:8px}
+:is(#ft-report,#sa-findings) .dx-resolved ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+:is(#ft-report,#sa-findings) .dx-resolved li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;font-size:13.5px;color:var(--ink)}
+:is(#ft-report,#sa-findings) .dx-resolved i{font-style:normal;color:var(--dx-ok);font-weight:700}
+:is(#ft-report,#sa-findings) .dx-resolved small{color:var(--ink-faint);font-size:12px}
+:is(#ft-report,#sa-findings) .dx-limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+:is(#ft-report,#sa-findings) .dx-limits > div{padding:12px 14px;border-radius:var(--r-md);border:1px solid var(--line)}
+:is(#ft-report,#sa-findings) .dx-limits h5{margin:0 0 6px;font:700 11px/1.2 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint)}
+:is(#ft-report,#sa-findings) .dx-limits ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:var(--ink-soft)}
+:is(#ft-report,#sa-findings) .dx-limits ul li{padding:0!important;background:none!important;display:list-item!important}
+:is(#ft-report,#sa-findings) .dx-limits div:first-child ul{list-style:none;padding:0}
+:is(#ft-report,#sa-findings) .dx-limits div:first-child li{display:flex!important;justify-content:space-between;gap:8px}
+:is(#ft-report,#sa-findings) .dx-limits div:first-child li b{color:var(--ink);font-variant-numeric:tabular-nums}
+:is(#ft-report,#sa-findings) .dx-plan{margin-top:18px}
+:is(#ft-report,#sa-findings) .dx-plan h4{margin:0 0 8px;font:700 13px/1.2 var(--font-display);color:var(--ink)}
+:is(#ft-report,#sa-findings) .dx-plan-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+:is(#ft-report,#sa-findings) .dx-plan-g > div{padding:12px;border-radius:var(--r-md);border:1px solid var(--line);border-top:3px solid var(--line)}
+:is(#ft-report,#sa-findings) .dx-plan-g > .is-bad{border-top-color:var(--dx-high)}:is(#ft-report,#sa-findings) .dx-plan-g > .is-warn{border-top-color:var(--dx-med)}:is(#ft-report,#sa-findings) .dx-plan-g > .is-info{border-top-color:var(--dx-info)}:is(#ft-report,#sa-findings) .dx-plan-g > .is-ok{border-top-color:var(--dx-ok)}
+:is(#ft-report,#sa-findings) .dx-plan-g h5{margin:0 0 6px;font:700 12.5px/1.2 var(--font-body);color:var(--ink);display:flex;justify-content:space-between}
+:is(#ft-report,#sa-findings) .dx-plan-g h5 span{color:var(--ink-faint);font-variant-numeric:tabular-nums}
+:is(#ft-report,#sa-findings) .dx-plan-g ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.5;color:var(--ink-soft)}
+:is(#ft-report,#sa-findings) .dx-plan-g ul li{display:list-item!important;padding:0!important;background:none!important}
+:is(#ft-report,#sa-findings) .dx-export{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+:is(#ft-report,#sa-findings) .dx-export-l{font:700 11px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-right:4px}
+
+@media (max-width:760px){
+  :is(#ft-report,#sa-findings) .dx-cols,:is(#ft-report,#sa-findings) .dx-code.is-2{grid-template-columns:minmax(0,1fr)}
+  :is(#ft-report,#sa-findings) .dx-f > details > summary::after{grid-row:1;grid-column:3}
+  :is(#ft-report,#sa-findings) .dx-fb{padding:4px 12px 14px}
+  :is(#ft-report,#sa-findings) .dx-f > details > summary{grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px}
+  :is(#ft-report,#sa-findings) .dx-f > details > summary .rp-n{display:none}
+  :is(#ft-report,#sa-findings) .dx-tags{grid-column:1/-1;justify-content:flex-start}
+  :is(#ft-report,#sa-findings) .dx-dist{grid-template-columns:1fr}
+  :is(#ft-report,#sa-findings) .dx-exec b{min-width:0}
+}
+@media print{:is(#ft-report,#sa-findings) .dx-f > details > .dx-fb{display:grid!important}:is(#ft-report,#sa-findings) .dx-bar,:is(#ft-report,#sa-findings) .dx-acts,:is(#ft-report,#sa-findings) .dx-export{display:none!important}}
+
+/* Link Extractor table tools (issue-type filter, search, issue tags) */
+.lk-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px}
+.lk-tools:empty{display:none}
+.lk-t td{vertical-align:top}
+.lk-t tr.is-issue td:first-child{box-shadow:inset 3px 0 0 #D97706}
+.lk-t .lk-via{display:block;margin-top:2px;font-size:11px;color:var(--ink-soft)}
+.lk-t .lk-iss{display:inline-block;margin:0 4px 4px 0;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,#D97706 12%,transparent);color:var(--ink);font-size:11.5px;font-weight:500;white-space:nowrap}
+
+/* With a long diagnostic report in the results column, the form card keeps its own height and stays sticky
+   instead of stretching into an empty panel (overrides the equal-height rule in 21 only in this case). */
+html[data-nt] .ft-grid:has(:is(#ft-report,#sa-findings):not([hidden])) > .ft-form{align-self:start}

@@ -1,0 +1,396 @@
+/* ---- Brand mark: a marigold diamond, used everywhere .brand appears ---- */
+.brand { display: flex; align-items: center; gap: 0; font-weight: 700; letter-spacing: -0.02em; }
+.brand::before {
+  content: "";
+  width: 11px; height: 11px;
+  background: var(--signal);
+  transform: rotate(45deg);
+  border-radius: 2px;
+  flex: none;
+  margin-right: 12px;
+}
+
+/* ---- Navigation: permanent dark marine rail, light section panel ---- */
+.nav-rail {
+  background: var(--rail-bg);
+  border-right: none;
+  padding: 14px 7px;
+  gap: 2px;
+}
+.nav-rail-brand {
+  width: 36px; height: 36px;
+  margin: 2px auto 14px;
+  border-radius: 10px;
+  background: var(--signal);
+  color: var(--rail-bg);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: -0.03em;
+}
+.nav-rail-item {
+  position: relative;
+  color: var(--rail-ink);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 9px 2px;
+  border-radius: 10px;
+}
+.nav-rail-item:hover { background: rgba(255,255,255,0.07); color: var(--rail-ink-strong); }
+.nav-rail-item.is-active { background: rgba(255,255,255,0.10); color: var(--rail-ink-strong); }
+.nav-rail-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: -7px; top: 10px; bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--signal);
+}
+
+.nav-panel {
+  background: var(--card);
+  border-right: 1px solid var(--line);
+  padding: 20px 12px;
+  gap: 2px;
+}
+.nav-panel .brand { font-size: 18px; padding: 4px 10px 22px; }
+.nav-panel .brand span { color: var(--accent); }
+.nav-panel a {
+  position: relative;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+.nav-panel a:hover { background: var(--bg); color: var(--ink); padding-left: 10px; }
+.nav-panel a.is-active { background: var(--accent-soft); color: var(--accent-deep); font-weight: 600; }
+.nav-panel a.is-active::before {
+  content: "";
+  position: absolute;
+  left: -12px; top: 8px; bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--signal);
+}
+@media (min-width: 801px) {
+  .dashboard-shell.has-nav-rail { grid-template-columns: 68px 216px 1fr; }
+}
+
+@media (max-width: 800px) {
+  .nav-rail { border-bottom: none; padding: 8px; }
+  .nav-rail-item.is-active::before { display: none; }
+  .nav-panel a.is-active::before { display: none; }
+}
+
+/* ---- Header ---- */
+.dash-header {
+  padding: 14px 40px;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.breadcrumb { font-size: 14px; font-weight: 500; color: var(--ink); }
+.breadcrumb span { color: var(--ink-soft); } /* R275: opacity .5 dropped (3.4:1 contrast) */
+.user-avatar { background: var(--rail-bg); color: var(--signal); font-family: var(--font-display); border-radius: 10px; }
+.user-avatar.has-photo { border-radius: 10px; }
+.theme-toggle-btn { border-radius: 10px; }
+.logout-btn { border-radius: 10px; font-weight: 600; }
+
+/* ---- Page titles and prose ---- */
+.dash-main { padding: 36px 40px 64px; max-width: 1480px; }
+.dash-main h1 {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  margin: 0 0 8px;
+}
+.dash-main .lede { max-width: 66ch; font-size: 15px; line-height: 1.55; }
+.dash-main h2, .dash-main h3, .category-head h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* ---- Surfaces: borders carry structure, shadows only for floating UI ---- */
+.category-card {
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  box-shadow: none;
+}
+.category-card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); box-shadow: none; transform: none; }
+.metric-card { border-radius: var(--radius); box-shadow: none; }
+.metric-card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); box-shadow: none; transform: none; }
+.placeholder-card { border-radius: var(--radius-lg); border-style: solid; background: color-mix(in srgb, var(--card) 70%, transparent); line-height: 1.6; }
+.report-row { border-radius: 14px; box-shadow: none; padding: 16px 20px; }
+.report-row:hover { border-color: var(--accent); box-shadow: 0 6px 20px -10px rgba(53,99,233,0.35); transform: translateY(-1px); }
+
+/* ---- Numbers read as instrument readouts ---- */
+.metric-card-value, .score-gauge-number, .mini-gauge-number, .stat-tile-value {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+main.dash-main table { font-variant-numeric: tabular-nums; border-collapse: collapse; }
+main.dash-main table th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+main.dash-main table td { padding: 11px 12px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+main.dash-main table tbody tr:last-child td { border-bottom: none; }
+
+/* ---- Controls ---- */
+.field input, main.dash-main input[type="text"], main.dash-main input[type="url"], main.dash-main input[type="email"],
+main.dash-main input[type="search"], main.dash-main input[type="number"], main.dash-main input[type="password"],
+main.dash-main select, main.dash-main textarea {
+  font-family: var(--font-body);
+  border-color: var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+.field input:focus, main.dash-main input:focus, main.dash-main select:focus, main.dash-main textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field label { color: var(--ink); font-weight: 600; font-size: 13px; }
+.submit-btn { border-radius: 10px; letter-spacing: -0.005em; }
+.submit-btn:hover:not(:disabled) { transform: none; box-shadow: 0 8px 20px -8px rgba(53,99,233,0.55); }
+
+/* ---- Sign-in: the one memorable moment — a radar-sweep dial ---- */
+.pitch { padding: 56px 64px; }
+.pitch::before {
+  background-image: linear-gradient(rgba(79,195,227,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79,195,227,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.pitch-dial {
+  position: absolute;
+  width: 640px; height: 640px;
+  right: -260px; top: 46%;
+  margin-top: -320px;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, var(--signal) 0 3px, transparent 4px),
+    repeating-radial-gradient(circle, transparent 0 78px, rgba(79,195,227,0.20) 78px 79px);
+  -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 55%, transparent 72%);
+}
+.pitch-dial::before, .pitch-dial::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.pitch-dial::before {
+  background:
+    linear-gradient(rgba(79,195,227,0.22), rgba(79,195,227,0.22)) center / 1px 100% no-repeat,
+    linear-gradient(rgba(79,195,227,0.22), rgba(79,195,227,0.22)) center / 100% 1px no-repeat;
+}
+.pitch-dial::after {
+  background: conic-gradient(from 0deg, rgba(79,195,227,0) 0deg, rgba(79,195,227,0.34) 70deg, rgba(79,195,227,0) 71deg);
+  animation: spin 9s linear infinite;
+}
+.pitch-eyebrow { color: #8AD9EE; font-size: 14px; }
+.pitch-main { max-width: 480px; }
+.pitch-main h1 { font-size: 46px; line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; margin-bottom: 20px; }
+.pitch-main p { font-size: 16px; line-height: 1.6; color: rgba(255,255,255,0.72); }
+.ticker { border-top-color: rgba(79,195,227,0.22); }
+.auth-card h2 { font-size: 30px; letter-spacing: -0.025em; }
+.auth-card { max-width: 400px; }
+@media (max-width: 860px) { .pitch-dial { display: none; } }
+
+/* Phones: my desktop paddings above come later in the file than the
+   original mobile rules, so restore the compact values explicitly. */
+@media (max-width: 800px) {
+  .dash-header { padding: 12px 16px; position: static; }
+  .dash-main { padding: 22px 16px 48px; }
+  .dash-main h1 { font-size: 26px; }
+  .category-card { padding: 18px; }
+  .pitch { padding: 32px 24px; }
+}
+
+/* ---- Round 161: refinements after reviewing real component markup ---- */
+/* The audited URL is the subject of a report row — make it the headline. */
+.report-row .report-url {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.report-row .report-meta { margin-top: 3px; font-size: 13px; }
+.category-head h3 { font-size: 17px; font-weight: 650; }
+
+/* Tables inside cards: first/last column align with the card's own padding
+   (and its title) instead of being indented a second time. */
+.category-card table th:first-child, .category-card table td:first-child { padding-left: 0; }
+.category-card table th:last-child, .category-card table td:last-child { padding-right: 0; }
+
+/* Every status pill leads with the same small dot, not just "queued". */
+.status-pill.status-complete::before,
+.status-pill.status-failed::before {
+  content: "";
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+.status-pill { font-size: 12px; padding: 4px 11px; }
+
+/* ---- Round 162: contrast fixes found by measuring, not eyeballing ---- */
+:root { --on-accent: #FFFFFF; --pass-ink: #146B45; --fail-ink: #A8321F; --amber-ink: #85500F; }
+:root[data-theme="dark"] { --on-accent: #06202B; --pass-ink: #4ADE80; --fail-ink: #F87171; --amber-ink: #F0BC78; }
+
+/* Dark mode's accent is a light cyan, so white text on it measured 2.05:1.
+   Everything that puts text on a solid accent fill now follows --on-accent. */
+.submit-btn, .suggestion-num, .avatar-edit-btn, .chat-bubble-user .chat-bubble-content,
+.chat-send-btn, .content-kw-focus-badge, .confirm-btn-ok { color: var(--on-accent); }
+::selection { color: var(--on-accent); }
+
+/* Status text on its own tint was 3.4–4.1:1 in light mode (needs 4.5). */
+.status-complete { color: var(--pass-ink); }
+.status-failed { color: var(--fail-ink); }
+.status-queued { color: var(--amber-ink); }
+
+/* Gold/silver/bronze rank badges: white text on those fills was ~2–3:1. */
+.leaderboard-rank-badge.is-gold, .leaderboard-rank-badge.is-silver, .leaderboard-rank-badge.is-bronze { color: #1B2530; }
+
+/* ---- Round 163: "New report" page — the form becomes the page's focus ---- */
+#report-form {
+  position: relative;
+  overflow: hidden;
+  max-width: 780px;
+  padding: 28px 30px 30px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  align-items: flex-end;
+}
+#report-form > * { position: relative; z-index: 1; }
+#report-form .field label { font-family: var(--font-display); font-size: 15px; font-weight: 650; margin-bottom: 8px; }
+#report-form .field input { font-size: 18px; padding: 15px 16px; border-radius: 12px; }
+#report-form .submit-btn { padding: 15px 28px !important; font-size: 16px; border-radius: 12px; }
+@media (max-width: 800px) {
+  #report-form { flex-direction: column; align-items: stretch; padding: 20px; }
+  #report-form .submit-btn { width: 100% !important; }
+}
+
+#report-form ~ .placeholder-card { max-width: 780px; }
+
+/* ---- Round 164: keyboard skip link (visible only when focused) ---- */
+.skip-link {
+  position: fixed;
+  left: 16px; top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--rail-bg);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus { top: 12px; outline: 2px solid var(--signal); outline-offset: 2px; }
+
+/* ---- Round 164: brand wordmark contrast, 404, plan cards ---- */
+/* The pale-cyan "Audit" only belongs on the permanently dark sign-in panel;
+   everywhere else it was pale-on-light (and unreadable on the 404 page). */
+.brand span { color: var(--accent); }
+.pitch .brand span { color: #4FC3E3; }
+
+.nf-code {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 104px;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  margin-bottom: 6px;
+  color: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* The plan you're on is marked by the card itself, not only the button. */
+.plan-card { border-radius: var(--radius-lg); }
+.plan-card:has(.plan-pick.is-done) {
+  border-color: var(--accent);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.plan-card h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
+.category-head + .avatar-upload { margin-top: 16px; }
+
+/* =====================================================================
+   Round 165 — sentence-case labels + one shared form panel everywhere
+   ===================================================================== */
+/* Tracked ALL-CAPS labels were a template tell and slower to read. Labels
+   now read as normal words; the section structure still comes from weight,
+   size, and spacing. Text content is unchanged. */
+.dash-nav-label, .page-section-label, .section-divider, .stat-tile-label, .stat-tile-label.is-metric,
+.content-stat-group-label, .leaderboard-stat-label, .content-stat-chip .content-stat-label, .leaderboard-tier-pill {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.dash-nav-label { font-size: 12px; font-weight: 600; opacity: 1; margin: 16px 10px 6px; }
+.stat-tile-label { font-size: 13px; }
+.content-stat-chip .content-stat-label { font-size: 11px; }
+
+/* Every tool page's input form (class .report-form) gets the same focal
+   panel the New report page has, so the app's first interaction on any
+   page looks like the same product. */
+.report-form {
+  position: relative;
+  max-width: 780px;
+  padding: 24px 26px 26px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.report-form .field label { font-family: var(--font-display); font-weight: 650; font-size: 14px; }
+.report-form .field input { font-size: 16px; padding: 13px 15px; border-radius: 12px; }
+.report-form .submit-btn { border-radius: 12px; }
+@media (max-width: 800px) {
+  .report-form { flex-direction: column; align-items: stretch; padding: 18px; }
+  .report-form .submit-btn { width: 100% !important; }
+}
+
+/* =====================================================================
+   Round 166 — fixes found by running the real app against sample data
+   ===================================================================== */
+/* BUG (since Round 157): the generic ".is-empty-state.is-visible { display:
+   block }" (two classes) outranked ".overview-card { display: flex }" (one
+   class), so once the Overview card became visible its gauges and tiles
+   stacked instead of sitting side by side. Same-specificity override. */
+.overview-card.is-empty-state.is-visible { display: flex; }
+
+/* Sites overview reuses .metrics-row, whose tiles are Round 156's boxless
+   128px columns — far too narrow for a domain name, so long domains ran
+   into the next column. Each site is a distinct thing, so it gets a real
+   card again, sized for a domain, with safe wrapping. */
+#sites-overview .metrics-row { gap: 14px; }
+#sites-overview .metrics-row .metric-card {
+  flex: 1 1 210px;
+  width: auto;
+  max-width: 280px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+#sites-overview .metrics-row .metric-card:hover { border-color: var(--accent); }
+
+/* Section headings on the Reports page were 11px grey — the weakest text on
+   the page for the things that organise it. */
+.section-divider { font-size: 15px; font-weight: 650; color: var(--ink); letter-spacing: -0.01em; }
+.page-section-label { font-size: 15px; font-weight: 650; color: var(--ink); letter-spacing: -0.01em; }
+

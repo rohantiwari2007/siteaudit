@@ -1,0 +1,77 @@
+/* Fonts are loaded with <link> in each page head (faster than a CSS @import). */
+
+:root {
+  /* Neutral surface tokens — cool light gray/white, dashboard-style
+     rather than the previous warm paper background. */
+  --bg: #EEF2F4;
+  --card: #FFFFFF;
+  --ink: #0D2230;
+  --ink-soft: #566B78;
+  --line: #D9E2E7;
+  --radius: 12px;
+  --radius-lg: 18px;
+
+  /* Round 160 redesign: "survey instrument" identity. Chart-paper ground,
+     marine ink, lagoon accent. --signal (marigold) is reserved for the
+     brand mark and the active-location tick in the nav — never text. */
+  --signal: #F2B52E;
+  --rail-bg: #0A1B27;
+  --rail-ink: #9FB6C3;
+  --rail-ink-strong: #FFFFFF;
+
+  --accent: #3563E9;
+  --accent-deep: #2549BD;
+  --accent-soft: rgba(53,99,233,0.09);
+
+  /* Semantic tones — meaning stays constant regardless of brand color:
+     amber = pending/in-progress, green/red = good/bad score or delta. */
+  --amber: #D98E2B;
+  --amber-deep: #B8721B;
+  --pass: #1E8E5E;
+  --fail: #C8432F;
+
+  /* Round 139: tag-category colors — a report row's tags (reports.js)
+     used to be a wall of same-looking gray pills, every one of the up-
+     to-15 possible tags only distinguishable by reading its full text.
+     These give each tag an icon tinted by what KIND of thing it's
+     reporting on (score, performance, trust, search traffic, technical
+     issues) rather than every tag reading as identical — deliberately
+     NOT reusing --pass/--amber/--fail here, since those already mean a
+     specific thing (good/pending/bad) everywhere else on the site, and
+     using them for an unrelated "this is a trust-signal tag" grouping
+     would be the exact same mismatch Round 138 fixed for the keyword-
+     tier chart. Validated together (plus --fail, since an urgent tag
+     can sit beside these on the same row) with the dataviz skill's
+     colorblind-safety script before picking these five.
+     --tag-score reuses --accent directly (the score/weakest-category
+     tag is effectively the row's own headline metric, so it gets the
+     brand's own primary color rather than a fifth new hue). */
+  --tag-performance: #0EA5E9;
+  --tag-trust: #8B5CF6;
+  --tag-traffic: #0D9488;
+  --tag-technical: #92400E;
+
+  /* One type family throughout, weight does the differentiating work.
+     Kept as three variables (not one) because several already-shipped
+     inline styles in JS-generated markup reference --font-mono and
+     --font-display directly — repointing the values here cascades the
+     "one clean sans everywhere" change without touching those files. */
+  --font-body: 'Instrument Sans', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+  --font-mono: 'Instrument Sans', system-ui, sans-serif;
+
+  --shadow-sm: 0 1px 2px rgba(16,24,40,0.04);
+  --shadow-card: 0 1px 3px rgba(16,24,40,0.06), 0 1px 2px rgba(16,24,40,0.04);
+
+  /* Fixed, non-theme-flipping dark panel color — for the login page's
+     left "pitch" panel, which is a permanently-dark branded surface (not
+     something that should follow light/dark mode). Deliberately NOT
+     redefined in the dark-theme block below, unlike every other token
+     here — --ink flips to near-white in dark mode (it's the *text*
+     token), so a panel that used var(--ink) for its background went
+     invisible in dark mode: near-white background, near-white text. This
+     is the actual, fixed color instead.
+  */
+  --pitch-bg: #0A1B27;
+}
+

@@ -1,0 +1,10 @@
+const fs=require("fs"),assert=require("assert");
+(async()=>{const M=await import("data:text/javascript;base64,"+Buffer.from(fs.readFileSync(__dirname+"/../frontend/js/table-export.js","utf8")).toString("base64"));
+let p=0,f=0;const ck=(n,fn)=>{try{fn();p++}catch(e){f++;console.error("FAIL:",n,e.message)}};
+ck("plain",()=>assert.strictEqual(M.csvCell("abc"),"abc"));
+ck("comma and quote",()=>assert.strictEqual(M.csvCell('a,"b"'),'"a,""b"""'));
+ck("formula blocked",()=>{for(const x of ["=1+1","+cmd","@SUM(A1)","-2+3x"])assert.ok(M.csvCell(x).startsWith("'"),x)});
+ck("negative numbers kept",()=>{assert.strictEqual(M.csvCell("-5"),"-5");assert.strictEqual(M.csvCell("+12.5%"),"+12.5%")});
+ck("whitespace collapsed",()=>assert.strictEqual(M.csvCell("a\n  b"),"a b"));
+ck("toCsv rows",()=>assert.strictEqual(M.toCsv([["a","b"],["1","=x"]]),"a,b\r\n1,'=x\r\n"));
+console.log(f?`FAIL ${f}`:`ALL PASS (${p})`);process.exit(f?1:0)})();

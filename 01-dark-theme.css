@@ -1,0 +1,85 @@
+/* ---------- Dark theme ----------
+   Same tokens, same meaning (amber = pending, green/red = good/bad) —
+   only the surface/text/shadow values change. Applied via a data
+   attribute on <html> (set by dashboard-common.js from a saved
+   preference) rather than prefers-color-scheme, so the toggle is an
+   explicit choice, not just following the OS. */
+:root[data-theme="dark"] {
+  --bg: #08141D;
+  --card: #0F2230;
+  --ink: #E3EEF3;
+  --ink-soft: #94AAB7;
+  --line: #1D3646;
+  --rail-bg: #061018;
+
+  --accent: #4FC3E3;
+  --accent-deep: #8AD9EE;
+  --accent-soft: rgba(79,195,227,0.14);
+
+  --amber: #E3A857;
+  --amber-deep: #F0BC78;
+  --pass: #4ADE80;
+  --fail: #F87171;
+
+  /* Lighter than their light-mode counterparts, same hue family, for
+     visibility against a dark card — these are a decorative icon tint
+     (every tag that uses one also carries a full text label, same
+     "visible labels" allowance the dataviz skill gives a borderline
+     contrast case), not a primary legend color, so the bar here is
+     "clearly distinct by eye against this surface," not a strict
+     re-run of the categorical validator's full battery. */
+  --tag-performance: #38BDF8;
+  --tag-trust: #B794F6;
+  --tag-traffic: #34D7C0;
+  --tag-technical: #E08A3C;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-card: 0 1px 4px rgba(0,0,0,0.45), 0 1px 2px rgba(0,0,0,0.35);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+/* Round 148 forced every animation/transition on the whole site to
+   resolve instantly for everyone, by request at the time. Round 159
+   restores it to the normal, standard web behavior instead: full
+   animations for everyone, EXCEPT for a visitor whose OS is actually set
+   to "reduce motion" (prefers-reduced-motion: reduce), who gets exactly
+   what Round 148 forced on everyone. Nothing here was deleted — the
+   same rule just moved inside this media query, so it now only fires
+   for the person who actually asked their system for it, rather than
+   overriding every fade-in, hover lift, count-up, and chart draw-in
+   this whole file carefully tunes a duration for. REDUCE_MOTION/
+   REDUCE_MOTION_RENDER/CHART_ANIMATION_DURATION in the JS files follow
+   the same switch — see those files for the matching change. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.0001s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.0001s !important;
+    transition-delay: 0s !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+@keyframes pageFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  animation: pageFadeIn 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+

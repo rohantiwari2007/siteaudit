@@ -1,0 +1,132 @@
+{
+  "_note": "SINGLE SOURCE OF TRUTH for plans, limits and unit costs. Edit this file, then run: python3 tools-src/gen_plans.py (writes functions/plans.js and frontend/js/pricing-config.js). Costs are ESTIMATES (USD) — check them against your real Anthropic + DataForSEO invoices after the first month and update.",
+  "costs": {
+    "report": {
+      "typical": 0.2,
+      "worst": 0.35,
+      "why": "1 Claude Haiku call (~60-80k in, 12-32k out) + 2-3 DataForSEO backlink calls + crawl compute"
+    },
+    "tool": {
+      "typical": 0.02,
+      "worst": 0.04,
+      "why": "1 DataForSEO Labs/Backlinks call, sometimes + a Claude call"
+    },
+    "chat": {
+      "typical": 0.008,
+      "worst": 0.016,
+      "why": "1 Claude Haiku message with report context"
+    },
+    "feePct": 0.035,
+    "feeFixed": 0.3,
+    "overheadPerMonth": 4.0,
+    "aiCheck": {
+      "typical": 0.035,
+      "worst": 0.055,
+      "why": "One prompt on one AI platform (ChatGPT, Claude or Gemini) with web search on, plus its share of one brand-extraction call"
+    }
+  },
+  "targets": {
+    "worstCaseMarginMin": 0.6,
+    "typicalUtilisation": 0.25
+  },
+  "trial": {
+    "price": 5,
+    "days": 7,
+    "reports": 3,
+    "toolCallsPerDay": 7,
+    "aiChatMessagesPerDay": 10,
+    "websites": {
+      "starter": 1,
+      "growth": 2
+    },
+    "aiChecks": 3
+  },
+  "plans": {
+    "free": {
+      "name": "Free preview",
+      "monthly": 0,
+      "annualPerMonth": 0,
+      "websites": 1,
+      "reports": 1,
+      "toolCallsPerDay": 3,
+      "aiChatMessagesPerDay": 5,
+      "whiteLabel": false,
+      "scheduledAudits": 0,
+      "aiChecksPerMonth": 3
+    },
+    "starter": {
+      "name": "Starter",
+      "monthly": 149,
+      "annualPerMonth": 129,
+      "websites": 1,
+      "reports": 12,
+      "toolCallsPerDay": 20,
+      "aiChatMessagesPerDay": 25,
+      "whiteLabel": false,
+      "scheduledAudits": 1,
+      "aiChecksPerMonth": 36
+    },
+    "growth": {
+      "name": "Growth",
+      "monthly": 320,
+      "annualPerMonth": 299,
+      "websites": 6,
+      "reports": 48,
+      "toolCallsPerDay": 45,
+      "aiChatMessagesPerDay": 50,
+      "whiteLabel": true,
+      "scheduledAudits": 6,
+      "aiChecksPerMonth": 150
+    },
+    "enterprise": {
+      "name": "Enterprise",
+      "monthly": null,
+      "annualPerMonth": null,
+      "websites": null,
+      "reports": null,
+      "toolCallsPerDay": null,
+      "aiChatMessagesPerDay": null,
+      "whiteLabel": true,
+      "scheduledAudits": null,
+      "aiChecksPerMonth": null
+    }
+  },
+  "enterpriseQuote": {
+    "baseAnnualPerMonth": 299,
+    "includedSites": 6,
+    "perExtraSiteAnnual": 49,
+    "perExtraSiteMonthly": 54,
+    "reportsPerExtraSite": 8,
+    "toolCallsPerDayPerExtraSite": 7,
+    "aiChatPerDayPerExtraSite": 8,
+    "aiChecksPerExtraSite": 25
+  },
+  "legacyAliases": {
+    "pro": "starter",
+    "agency": "growth"
+  },
+  "billing": {
+    "_note": "Checkout + invoice settings. currency must be enabled on your Razorpay account (USD needs International Payments). taxRatePct is added on top of the price (0 = no tax line); set it to 18 for Indian GST if you are registered. Coupons are percentages off the plan price, validated on the server.",
+    "currency": "USD",
+    "taxLabel": "GST",
+    "taxRatePct": 0,
+    "minChargeMajor": 1,
+    "monthlyDays": 30,
+    "annualDays": 365,
+    "seller": {
+      "name": "SiteAudit",
+      "address": "Add your registered business address in pricing/plans.json",
+      "email": "billing@siteaudit.example",
+      "gstin": ""
+    },
+    "coupons": {
+      "LAUNCH20": {
+        "pct": 20,
+        "label": "Launch offer 20% off",
+        "expires": "2027-03-31",
+        "firstOnly": true
+      }
+    },
+    "invoiceNotes": "Plans are prepaid for the period shown and do not renew automatically. Questions about this invoice? Contact us using the details above."
+  }
+}

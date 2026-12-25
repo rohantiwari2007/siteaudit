@@ -1,0 +1,522 @@
+/* ---------- Header (user info + logout, spans the top) ---------- */
+
+.dash-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+
+.breadcrumb {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.breadcrumb span { margin: 0 6px; color: var(--line); }
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex: none;
+  overflow: hidden;
+}
+.user-avatar.has-photo { background: var(--surface-2, #e5e7eb); }
+.user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Wraps the avatar + name/email block into one clickable link to Profile
+   (dashboard-common.js does the wrapping — see wireAccountLink). Absent
+   entirely on the Profile page itself, so nothing there looks clickable
+   for no reason. */
+.dash-user-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px 4px 4px;
+  margin: -4px -8px -4px -4px;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+.dash-user-account:hover { background: var(--surface-2, rgba(0,0,0,0.05)); }
+.dash-user-account:active { transform: scale(0.98); }
+
+.theme-toggle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.theme-toggle-btn:hover { border-color: var(--accent); color: var(--accent-deep); }
+.theme-toggle-btn:active { transform: scale(0.92) rotate(15deg); }
+.theme-toggle-btn svg { width: 16px; height: 16px; }
+
+.dash-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+
+.dash-user .email { color: var(--ink-soft); font-size: 12px; }
+
+.logout-btn {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--ink);
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+}
+.logout-btn:hover { border-color: var(--accent); color: var(--accent-deep); box-shadow: var(--shadow-sm); }
+.logout-btn:active { transform: scale(0.97); }
+.logout-btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+/* Round 142: the SEO Dashboard's widget cards (Position Tracking, Site
+   Audit, Organic Rankings) used to send you to the full report with a
+   bare text link + arrow — real information, but visually weightless
+   next to the data above it, and easy to miss while scanning the page.
+   An actual outlined button (the same bordered-pill chrome as every
+   other secondary action in the app, just sized down for a card header)
+   gives it the same visual weight a real call-to-action deserves,
+   without changing where it goes or what it does. */
+.widget-full-report-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.widget-full-report-btn::after { content: "→"; }
+.widget-full-report-btn:hover { border-color: var(--accent); color: var(--accent-deep); box-shadow: var(--shadow-sm); }
+
+/* A gauge sitting beside a row of existing stat tiles — the Dashboard's
+   Site Health ring next to Errors/Warnings/Pages Crawled, Position
+   Tracking's Top-10 Visibility ring next to the Top3/Top10/Top20/Beyond
+   tiles. Every case adds a gauge alongside tiles that already existed,
+   never replaces them. Wraps on narrow cards instead of squashing. */
+.gauge-tiles-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
+
+.dash-main {
+  padding: 32px 40px 48px;
+}
+
+.dash-main h1 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+}
+
+.dash-main .lede { color: var(--ink-soft); margin: 0 0 28px; font-size: 14px; }
+
+/* The report page's own H1 is the audited URL itself, not a short
+   static title — an unbroken string with no natural wrap point, so
+   without this it just runs past the edge of a narrow screen instead
+   of wrapping onto a second line. */
+#report-url { overflow-wrap: anywhere; }
+
+.placeholder-card {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 32px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  background: var(--card);
+  animation: fadeInUp 0.35s ease both;
+}
+
+.placeholder-card.is-empty-state,
+.is-empty-state { display: none; }
+.placeholder-card.is-empty-state.is-visible,
+.is-empty-state.is-visible { display: block; }
+.metrics-row.is-empty-state.is-visible { display: flex; }
+/* Round 143: same override, for a .gauge-tiles-row wearing the
+   is-empty-state/is-visible toggle (Reports page's Overview gauge row) —
+   without this, the generic ".is-empty-state.is-visible { display: block }"
+   above wins on specificity and collapses the gauge-beside-tiles flex
+   layout back to a stacked block. */
+.gauge-tiles-row.is-empty-state.is-visible { display: flex; }
+.placeholder-card a { color: var(--accent); font-weight: 600; }
+
+.report-form {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  max-width: 520px;
+}
+.report-form .field { flex: 1; margin-bottom: 0; }
+
+.form-status {
+  display: none;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: rgba(47,143,111,0.08);
+  border: 1px solid rgba(47,143,111,0.25);
+  max-width: 520px;
+}
+@keyframes statusSlideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.form-status.is-visible { display: block; animation: statusSlideIn 0.2s ease; }
+.form-status.is-error {
+  color: var(--fail);
+  background: rgba(193,85,61,0.08);
+  border-color: rgba(193,85,61,0.25);
+}
+
+/* Every tool page reuses this same status box for its "fetching live
+   data…" message. Rather than touch each page's JS, a spinner is added
+   here purely in CSS: it shows whenever the box is visible and NOT
+   flagged as an error, which in practice is exactly the loading state
+   (a successful fetch clears the message before anything else renders).
+   Reuses the @keyframes spin already defined near the top of this file. */
+.form-status.is-visible:not(.is-error)::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border: 2px solid rgba(53,99,233,0.25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* Chart containers used across the Competitive Analysis / Keyword
+   Research tool pages — a consistent frame around every Chart.js canvas
+   so data has a real visual next to the raw table, not just numbers. */
+.chart-card { margin-bottom: 16px; }
+.chart-card h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.chart-wrap { position: relative; height: 260px; }
+.chart-wrap.is-compact { height: 200px; }
+@media (max-width: 640px) {
+  .chart-wrap { height: 220px; }
+}
+
+.reports-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Round 134: a filter/sort/search change swaps every row's HTML at
+     once (see applyListHtml in reports.js) — this opacity transition is
+     what turns that instant swap into a brief crossfade instead of a
+     flicker. Reduced-motion visitors never get the .is-refreshing class
+     added in the first place (reports.js checks the media query itself
+     before choosing which code path to take), so nothing here needs its
+     own reduced-motion override. */
+  transition: opacity 0.15s ease;
+}
+.reports-list.is-refreshing { opacity: 0.45; }
+
+.report-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  text-decoration: none;
+  color: inherit;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+.report-row:hover { border-color: var(--accent); box-shadow: var(--shadow-card); transform: translateY(-1px); }
+/* Round 134: the staggered fade-in used to live on .report-row itself,
+   which meant it replayed on every single row for every single
+   keystroke in the search box (renderList rebuilds the whole list on
+   every filter/sort/search change) — the entire list visibly bouncing
+   while typing. Now only rows from a genuine first load or "Load more"
+   (reports.js passes animateEntrance=true for those, adding this
+   modifier class) get the entrance treatment; an ordinary filter change
+   gets the quieter .reports-list crossfade above instead. Same
+   staggered-reveal pattern as .findings-list .finding otherwise — the
+   first screenful cascades in instead of popping in all at once, and
+   rows past the fold get no extra delay since they're not part of the
+   same first-paint moment. */
+.report-row--enter { animation: fadeInUp 0.3s ease both; }
+.report-row--enter:nth-child(1) { animation-delay: 0ms; }
+.report-row--enter:nth-child(2) { animation-delay: 30ms; }
+.report-row--enter:nth-child(3) { animation-delay: 60ms; }
+.report-row--enter:nth-child(4) { animation-delay: 90ms; }
+.report-row--enter:nth-child(5) { animation-delay: 120ms; }
+.report-row--enter:nth-child(6) { animation-delay: 150ms; }
+.report-row--enter:nth-child(7) { animation-delay: 180ms; }
+.report-row--enter:nth-child(8) { animation-delay: 210ms; }
+.report-row--enter:nth-child(n+9) { animation-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) {
+  .report-row--enter { animation: none; }
+}
+
+/* ---- reports-list loading skeleton (see renderListSkeleton in reports.js) ---- */
+.report-row-skeleton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  animation: fadeInUp 0.3s ease both;
+}
+.skeleton-bar, .skeleton-pill {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--line) 25%, var(--bg) 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+.skeleton-bar { height: 13px; }
+.skeleton-pill { width: 64px; height: 20px; border-radius: 999px; flex-shrink: 0; }
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* A queued report is still actively being worked on server-side — a
+   gentle pulse on its pill is the difference between "nothing is
+   happening" and "this is in progress," without needing to poll/refresh
+   to find out. Complete/failed pills (a settled state) stay static.
+   Scoped to .report-row specifically — .status-queued is also reused
+   elsewhere for unrelated "settled, not in-progress" states (an AI
+   citation check's "Not cited" pill, a site with no scored reports yet
+   on the Sites Overview cards), which must NOT get this pulse. */
+.report-row .status-pill.status-queued {
+  position: relative;
+  padding-left: 20px;
+}
+.report-row .status-pill.status-queued::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--amber-deep, #B8721B);
+  animation: queuedPulse 1.4s ease-in-out infinite;
+}
+@keyframes queuedPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.4); }
+}
+.report-row-main { flex: 1; min-width: 0; }
+.report-url {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.report-meta { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+
+/* Weakest-category / domain-expiry tags under a report row's meta line
+   — small enough to not compete with the score pill, but visible while
+   scanning the whole list rather than only after opening the report. */
+.report-row-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.report-row-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-2, rgba(0,0,0,0.05));
+  color: var(--ink-soft);
+}
+.report-row-tag--urgent { background: rgba(193,85,61,0.14); color: var(--fail); }
+/* Round 139: the icon is a shape-coded "what kind of fact is this" signal
+   (score / deadline / link / speed / search / trust / fix-it), tinted by
+   category via inline style on the <svg> itself (set in JS) rather than
+   here — this rule only fixes size/alignment so a 12x12 icon never
+   distorts the pill's line-height or collides with its text baseline.
+   flex:none keeps it from being squashed when a pill's text wraps on
+   very small screens. */
+.report-row-tag-icon { display: inline-flex; flex: none; line-height: 0; }
+.report-row-tag-icon svg { display: block; }
+/* The "+N more" toggle is a real <button>, styled to match the tags
+   around it rather than looking like a distinct control — clicking it
+   should feel like unfolding more of the same row, not opening a new
+   UI element. display:contents on the reveal wrapper (once its `hidden`
+   attribute is removed by JS) lets its own tag spans join the flex/wrap
+   layout directly, instead of being nested inside one oversized box. */
+.report-row-tags-more { border: none; cursor: pointer; font-family: inherit; }
+.report-row-tags-hidden { display: contents; }
+
+/* Round 134: the bulk-action bar (Select mode) and the "no results"
+   message both used to just snap from display:none to visible with
+   nothing in between — CSS animations restart automatically whenever an
+   element goes from display:none to a visible display value, so simply
+   declaring the animation here (no JS class-toggling needed) is enough
+   to turn that snap into an actual entrance every time either one
+   appears. */
+@keyframes bulkBarSlideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#bulk-bar { animation: bulkBarSlideIn 0.22s ease both; }
+#no-results { animation: fadeInUp 0.3s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  #bulk-bar, #no-results { animation: none; }
+}
+
+/* Round 134: the little score-history/search-clicks sparklines drawn by
+   sparklineSvg() in reports.js used to just appear already fully drawn —
+   pathLength="100" on the polyline (set in JS) lets this stroke-dash
+   trick work identically regardless of the line's real on-screen length,
+   so it "draws itself in" left to right instead of popping in as a
+   finished shape. */
+.sparkline-path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: sparklineDraw 0.8s ease-out both;
+}
+@keyframes sparklineDraw {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sparkline-path { animation: none; stroke-dashoffset: 0; }
+}
+
+.status-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+a.status-pill { transition: transform 0.1s ease, box-shadow 0.1s ease; display: inline-block; }
+a.status-pill:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.status-queued { background: rgba(217,142,43,0.12); color: var(--amber-deep); }
+.status-complete { background: rgba(47,143,111,0.12); color: var(--pass); }
+.status-failed { background: rgba(193,85,61,0.12); color: var(--fail); }
+.status-pending { background: rgba(107,114,128,0.12); color: var(--ink-soft); }
+
+.row-delete {
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.row-delete:hover { color: var(--fail); background: rgba(193,85,61,0.08); }
+
+/* Round 152: the "Needs attention" banner's own per-item delete button —
+   each <li> is now a flex row so the ✕ sits flush at the end of the
+   line (the customer's own ask: "remove this report by click by the
+   end"), with the link free to wrap on its own without pushing the
+   button off-screen on a long URL + failure message. */
+.attention-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.attention-item a { flex: 1; min-width: 0; }
+.attention-item .attention-delete-btn { flex: none; margin-top: -2px; }
+
+.row-retry {
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 15px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.row-retry:hover { color: var(--accent); background: rgba(53,99,233,0.08); }
+.row-retry:disabled { opacity: 0.5; cursor: default; }
+
+.row-copy {
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+.row-copy:hover { color: var(--accent); background: rgba(53,99,233,0.08); }
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 720px;
+}
+@media (max-width: 700px) { .plan-grid { grid-template-columns: 1fr; } }
+
+.plan-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+.plan-card h3 { font-family: var(--font-display); margin: 0 0 6px; font-size: 17px; }
+.plan-price { font-size: 20px; font-weight: 700; margin: 0 0 10px; }
+.plan-desc { font-size: 13px; color: var(--ink-soft); margin: 0 0 18px; min-height: 36px; }
+.plan-pick { width: 100%; padding: 10px; }
+
+.score-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 8px 0 28px;
+}
+.score-badge span { font-size: 16px; color: var(--ink-soft); }
+.score-badge.is-score-good { color: var(--pass); }
+.score-badge.is-score-mid { color: var(--amber-deep); }
+.score-badge.is-score-bad { color: var(--fail); }
+
+.status-score-good { background: rgba(47,143,111,0.12); color: var(--pass); }
+.status-score-mid { background: rgba(217,142,43,0.12); color: var(--amber-deep); }
+.status-score-bad { background: rgba(193,85,61,0.12); color: var(--fail); }
+

@@ -1,0 +1,291 @@
+/* ---------- Metric cards (bold number + delta, dashboard-style) ---------- */
+
+/* Round 155 tried CSS flex-grow so a short trailing row's tiles would
+   fill the line instead of leaving dead space next to them — but a
+   single leftover tile then stretched to the full row width, which just
+   traded "empty gap" for "one giant mostly-empty box" (still bad, per
+   the next screenshot). Round 156's actual fix: stop giving each tile
+   its own bordered/shadowed box at all. A plain, dense label+value list
+   (no flex-grow, no box to look empty OR oversized) can end a row at any
+   width and it just reads as the row ending — there's no card edge left
+   to notice. This also halves the vertical space the whole Overview
+   section takes, which is the "make this section compact" half of the
+   same request. */
+.metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 28px;
+  row-gap: 14px;
+}
+.metrics-row .metric-card {
+  flex: 0 0 auto;
+  width: 128px;
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  transition: none;
+}
+.metrics-row .metric-card-value { font-size: 21px; }
+.metrics-row .metric-card-label { margin-bottom: 4px; }
+/* Round 158: the hover LIFT itself is driven from JS now (wireHoverLift
+   in ui-helpers.js — see the comment there for why a plain CSS
+   transition can't do this on its own), but it still needs a `will-
+   change` hint so the browser doesn't have to promote the element to
+   its own layer on the first hover, which can show as a one-frame
+   stutter the very first time a tile is hovered each page load. */
+.metrics-row .metric-card { will-change: transform; }
+
+/* Round 158: the icon now sits in a small tinted chip instead of a bare
+   outline — one concrete "this still looks oldish" fix alongside the
+   animation work, using the same category colors the icon's own stroke
+   was already tinted with (just also applied to its background, faintly,
+   via color-mix). Scoped to .metrics-row specifically so the many other
+   pages reusing the plain .metric-card-icon style are untouched. */
+.metrics-row .metric-card-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2, rgba(0,0,0,0.05));
+}
+.metrics-row .metric-card-icon.cat-score { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.metrics-row .metric-card-icon.cat-performance { background: color-mix(in srgb, var(--tag-performance) 16%, transparent); }
+.metrics-row .metric-card-icon.cat-trust { background: color-mix(in srgb, var(--tag-trust) 16%, transparent); }
+.metrics-row .metric-card-icon.cat-traffic { background: color-mix(in srgb, var(--tag-traffic) 16%, transparent); }
+.metrics-row .metric-card-icon.cat-technical { background: color-mix(in srgb, var(--tag-technical) 16%, transparent); }
+
+/* ---------- Reports page Overview card (Round 155/156/157) ----------
+   One bordered card holding the average-score gauge, the compact Report
+   status donut, and the dense metrics-row list, instead of three
+   separate blocks each needing their own margin/whitespace to not look
+   cramped against each other.
+   Round 157: the donuts and the tile list were stacked one above the
+   other (flex-direction: column) — correct in principle, but at normal
+   page widths that left the donuts' own row mostly empty air to their
+   right, with the tiles starting fresh on the next line down instead of
+   using that space. Side-by-side instead: a vertical rule separates the
+   two donuts from the tile list, which now fills the rest of the card's
+   width immediately next to them — no row is left half-empty, and the
+   whole card gets shorter again in the process. Still wraps to stacked
+   on a narrow/mobile viewport via flex-wrap, same as before. */
+.overview-card { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.overview-donuts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding-right: 22px;
+  border-right: 1px solid var(--line);
+}
+.overview-card .metrics-row { flex: 1; min-width: 260px; margin: 0; }
+.overview-donut-caption { font-size: 11px; color: var(--ink-soft); margin-right: 4px; }
+.overview-divider { width: 1px; align-self: stretch; min-height: 36px; background: var(--line); }
+.overview-status-legend { display: flex; flex-direction: column; gap: 4px; }
+.overview-status-legend-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-soft); white-space: nowrap; }
+.overview-status-legend-row strong { color: var(--ink); font-weight: 700; }
+.overview-status-dot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+@media (max-width: 640px) {
+  .overview-divider { display: none; }
+  .overview-donuts { border-right: none; padding-right: 0; width: 100%; }
+}
+
+.backlink-detail-row { animation: fadeInUp 0.3s ease both; }
+
+/* ---------- Leaderboard-style ranked row (Position Tracking) ----------
+   Modeled on a real esports-leaderboard reference: a numbered rank badge
+   (gold/silver/bronze for the top 3, plain otherwise), a colored left
+   accent bar and tier pill grouping rows by real tier, and a clean row
+   layout that reads at a glance instead of a plain data table. Reused
+   for the "All tracked keywords" list on position-tracking.html and the
+   equivalent table inside a saved report. */
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  background: var(--card);
+  margin-bottom: 8px;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+  animation: fadeInUp 0.3s ease both;
+}
+.leaderboard-row:hover { box-shadow: var(--shadow-card); transform: translateY(-1px); }
+.leaderboard-row.tier-top3 { border-left-color: #E8B23D; }
+.leaderboard-row.tier-top10 { border-left-color: var(--pass); }
+.leaderboard-row.tier-top20 { border-left-color: var(--amber-deep); }
+.leaderboard-row.tier-beyond { border-left-color: var(--line); }
+
+.leaderboard-rank-badge {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: var(--bg);
+}
+.leaderboard-rank-badge.is-gold { background: #E8B23D; color: #fff; }
+.leaderboard-rank-badge.is-silver { background: #A9B0BC; color: #fff; }
+.leaderboard-rank-badge.is-bronze { background: #C08552; color: #fff; }
+
+.leaderboard-main { flex: 1; min-width: 0; }
+.leaderboard-keyword {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.leaderboard-tier-pill {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 8px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.leaderboard-tier-pill.tier-top3 { background: rgba(232,178,61,0.16); color: #9A6B1E; }
+.leaderboard-tier-pill.tier-top10 { background: rgba(47,143,111,0.12); color: var(--pass); }
+.leaderboard-tier-pill.tier-top20 { background: rgba(217,142,43,0.12); color: var(--amber-deep); }
+.leaderboard-tier-pill.tier-beyond { background: rgba(107,114,128,0.12); color: var(--ink-soft); }
+
+.leaderboard-stats {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-shrink: 0;
+}
+.leaderboard-stat { text-align: right; min-width: 52px; }
+.leaderboard-stat-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.leaderboard-stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ink-soft);
+  opacity: 0.8;
+}
+@media (max-width: 700px) {
+  .leaderboard-stats { gap: 12px; }
+  .leaderboard-stat { min-width: 40px; }
+}
+
+/* Same stagger pattern used elsewhere for the first screenful of rows. */
+.leaderboard-row:nth-child(1) { animation-delay: 0ms; }
+.leaderboard-row:nth-child(2) { animation-delay: 25ms; }
+.leaderboard-row:nth-child(3) { animation-delay: 50ms; }
+.leaderboard-row:nth-child(4) { animation-delay: 75ms; }
+.leaderboard-row:nth-child(5) { animation-delay: 100ms; }
+.leaderboard-row:nth-child(6) { animation-delay: 125ms; }
+.leaderboard-row:nth-child(7) { animation-delay: 150ms; }
+.leaderboard-row:nth-child(8) { animation-delay: 175ms; }
+.leaderboard-row:nth-child(n+9) { animation-delay: 200ms; }
+
+/* ---- "Striking distance" opportunity callout ---- */
+.striking-distance-card {
+  border: 1px solid rgba(217,142,43,0.35);
+  background: rgba(217,142,43,0.06);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+.striking-distance-card h4 { margin: 0 0 4px; font-size: 14px; }
+.striking-distance-card p { margin: 0 0 10px; font-size: 12px; color: var(--ink-soft); }
+.striking-distance-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.striking-distance-chip {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.striking-distance-chip b { font-variant-numeric: tabular-nums; color: var(--amber-deep); }
+
+.metric-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  animation: fadeInUp 0.35s ease both;
+}
+.metric-card:hover {
+  border-color: #D1D5DB;
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
+}
+
+.metric-card-label {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Round 139: the same small shape-coded icon used on report-row tags,
+   reused on metric tiles and card headings so the vocabulary (bolt =
+   speed, shield = trust, magnifier = search/traffic...) is learned once
+   and read everywhere, instead of each section inventing its own look.
+   Decorative only — every label keeps its full text regardless. */
+.metric-card-icon { display: inline-flex; flex: none; line-height: 0; color: var(--ink-soft); }
+.metric-card-icon svg { display: block; }
+.category-head h3 { display: flex; align-items: center; gap: 7px; }
+.category-head h3 .metric-card-icon { color: var(--accent); }
+
+.metric-card-value {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.metric-card-delta {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.metric-card-delta.is-up { color: var(--pass); }
+.metric-card-delta.is-down { color: var(--fail); }
+.metric-card-delta.is-flat { color: var(--ink-soft); }
+
+/* Round 139: the Reports page used to be one long unlabeled stack —
+   attention banner, metric tiles, sites overview, trend chart, two
+   insight cards, then the list controls and the list itself, with
+   nothing marking where one idea ends and the next begins. A small
+   caps label above each zone (Overview / Trends / Insights / All
+   reports) turns that stack into named sections a returning user can
+   jump between, without adding any new boxes or borders that would
+   compete with the cards already doing that job inside each zone. */
+.page-section-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.page-section-label:first-of-type { padding-top: 0; border-top: none; }
+

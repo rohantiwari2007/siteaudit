@@ -1,0 +1,24 @@
+rules_version = '2';
+
+// Used for exactly one thing right now: the profile/company logo a user
+// uploads on the Profile page. Each user can only write inside their own
+// folder (their uid is the path segment, checked against the auth token —
+// not just trusted from the client), capped at 2MB, and must actually be
+// an image — a same-origin size/type check that costs nothing extra since
+// Storage evaluates it before accepting the upload. Read is public because
+// the file is used as an <img src> (the header avatar, shown wherever the
+// dashboard header renders) — there's nothing sensitive in a profile photo,
+// and requiring auth on every <img> load would mean re-authenticating a
+// plain <img> tag, which browsers can't do without extra JS plumbing.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /avatars/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

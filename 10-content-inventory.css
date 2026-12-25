@@ -1,0 +1,254 @@
+/* ---------- Content inventory: per-page cards (js/report-render.js renderContentInventory) ----------
+   Replaces the old flat .findings-list rows — each crawled page is now
+   its own card with a real structure/keyword-focus breakdown, not just
+   a score and a bullet list of what's wrong. */
+.content-page-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.content-page-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.4s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.content-page-card.is-revealed { opacity: 1; transform: translateY(0); }
+.content-page-card:hover { border-color: #D1D5DB; box-shadow: var(--shadow-card); }
+@media (prefers-reduced-motion: reduce) {
+  .content-page-card { transition: none; }
+}
+
+.content-page-head { display: flex; align-items: flex-start; gap: 10px; }
+.content-page-title-block { flex: 1; min-width: 0; }
+.content-page-title-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.content-page-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 14px; }
+.content-page-words { color: var(--ink-soft); font-size: 12px; white-space: nowrap; flex: none; }
+.content-page-url-row { display: flex; gap: 6px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
+
+/* The score ring — see scoreRingSvg() in report-render.js. Starts fully
+   unfilled (stroke-dashoffset = full circumference) and animates to its
+   real value once wireContentPageReveal()'s IntersectionObserver sees
+   the card scroll into view, rather than every ring on the page
+   animating at once off-screen on load. */
+.content-score-ring { flex: none; }
+.content-score-ring-fill { transition: stroke-dashoffset 0.9s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.content-score-ring-text { font-family: var(--font-display); font-size: 12px; font-weight: 800; fill: var(--ink); }
+.content-score-ring--unscored {
+  display: inline-flex;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface-2, rgba(0,0,0,0.08));
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* Structure & signals — a row of small label-over-value chips, same
+   visual language as the leaderboard stat columns (Position Tracking)
+   so "a small labeled number" reads consistently everywhere it appears
+   in the app rather than being reinvented per section. */
+/* Round 149: visual refresh on top of Round 148's grouping — still the
+   exact same ~34 chips grouped the same four ways, restyled to read as a
+   modern nested-card dashboard instead of flat bordered boxes floating
+   on the page. Each group is now its own soft card (var(--bg) against
+   the page's var(--card)) with a small color-coded accent dot per group,
+   and each chip inside it is a second, lighter card (var(--card) again)
+   — the two-tier contrast is what reads as "designed" instead of "a grid
+   of identical gray boxes." Nothing about what data shows or when a chip
+   is flagged (.is-warn) changed, only how it's drawn. */
+.content-stat-groups {
+  margin: 12px 0 0 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.content-stat-group {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px 12px;
+}
+.content-stat-group-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  margin: 0 0 9px;
+}
+.content-stat-group-label::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--group-accent, var(--accent));
+  flex: none;
+}
+/* One accent hue per group — distinct from the existing performance/
+   trust/traffic/technical tag colors used elsewhere (those tag a
+   finding's SEO category; these just color-code these four stat
+   clusters) so the two systems don't visually collide. */
+.content-stat-group[data-group="copy"] { --group-accent: #0EA5E9; }
+.content-stat-group[data-group="links"] { --group-accent: #0D9488; }
+.content-stat-group[data-group="technical"] { --group-accent: #D97706; }
+.content-stat-group[data-group="media"] { --group-accent: #8B5CF6; }
+:root[data-theme="dark"] .content-stat-group[data-group="copy"] { --group-accent: #38BDF8; }
+:root[data-theme="dark"] .content-stat-group[data-group="links"] { --group-accent: #2DD4BF; }
+:root[data-theme="dark"] .content-stat-group[data-group="technical"] { --group-accent: #F0A94E; }
+:root[data-theme="dark"] .content-stat-group[data-group="media"] { --group-accent: #B794F6; }
+.content-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.content-stat-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 86px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.content-stat-chip.is-warn { background: rgba(193,85,61,0.1); border-color: rgba(193,85,61,0.35); box-shadow: none; }
+.content-stat-chip .content-stat-value { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+.content-stat-chip.is-warn .content-stat-value { color: #C1553D; }
+.content-stat-chip .content-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); margin-top: 2px; }
+
+.content-page-verdict {
+  margin: 8px 0 0 48px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+/* The actual meta description text, an H1-vs-title mismatch note, and
+   the page's own opening content snippet — real strings pulled straight
+   from the crawl, not just a "present/missing" chip. Quoted and
+   italicized so it visibly reads as "this is what's really on the
+   page" rather than more of the report's own commentary. */
+.content-page-preview {
+  margin: 6px 0 0 48px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  font-style: italic;
+}
+.content-page-preview strong { font-style: normal; color: var(--ink); font-weight: 600; }
+
+/* Keyword focus — a colored badge, a progress-style bar showing exactly
+   how many of the title's own key terms actually show up in the page's
+   body copy, and the plain-language verdict sentence underneath. */
+.content-kw-focus { margin: 10px 0 0 48px; }
+.content-kw-focus-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.content-kw-focus-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.content-kw-focus-ratio { font-size: 12px; color: var(--ink-soft); }
+.content-kw-bar {
+  margin-top: 6px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+  max-width: 220px;
+}
+.content-kw-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+.content-page-issues { margin: 10px 0 0 48px; }
+.content-page-issues summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding: 4px 0;
+}
+.content-page-issues summary:hover { color: var(--ink); }
+.content-page-issues ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: var(--ink-soft); }
+.content-page-issues li { margin-bottom: 4px; }
+.content-page-fix-tip { color: var(--ink); opacity: 0.75; }
+.content-page-allgood {
+  margin: 10px 0 0 48px;
+  font-size: 12px;
+  color: var(--pass);
+  font-weight: 600;
+}
+
+/* Near-duplicate content links straight to its specific partner card
+   (wireContentPageJumpLinks in report-render.js) instead of just naming
+   it in prose with no way to actually get there. */
+.content-jump-link {
+  color: var(--accent, #3563E9);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.content-jump-link:hover { opacity: 0.8; }
+
+/* Briefly highlighted after a jump-link scrolls a card into view, so it's
+   obvious which of many near-identical cards is the one that got landed
+   on — fades back to normal on its own, no JS cleanup needed beyond the
+   timed class removal already in wireContentPageJumpLinks. */
+.content-page-card--flash {
+  animation: contentPageFlash 1.6s ease-out;
+}
+@keyframes contentPageFlash {
+  0% { box-shadow: 0 0 0 3px var(--accent, #3563E9); background: rgba(79, 70, 229, 0.08); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .content-page-card--flash { animation: none; box-shadow: 0 0 0 3px var(--accent, #3563E9); }
+}
+
+@media (max-width: 600px) {
+  .content-stat-groups, .content-page-verdict, .content-page-preview, .content-kw-focus, .content-page-issues, .content-page-allgood {
+    margin-left: 0;
+  }
+  #reports-insights-row { grid-template-columns: 1fr !important; }
+}
+
+
+/* =====================================================================
+   Round 160 — full visual redesign ("survey instrument")
+   ---------------------------------------------------------------------
+   Appended as one block so every earlier rule above stays intact and
+   this layer is easy to find, read, or lift out. Same class names and
+   same markup everywhere — nothing a page's JS hooks into was renamed.
+   Identity: deep marine navigation rail, chart-paper ground, lagoon
+   accent. Marigold (--signal) is a marker, never text. Radii follow
+   hierarchy: panels 18, rows/tiles 12, controls 10, chips 6. Static
+   cards no longer lift on hover (only clickable things respond).
+   ===================================================================== */
+
+::selection { background: var(--accent); color: #fff; }
+body { font-size: 15px; line-height: 1.5; font-feature-settings: "ss01", "cv11"; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+

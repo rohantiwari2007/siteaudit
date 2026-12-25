@@ -1,0 +1,242 @@
+/* =====================================================================
+   Round 273 — polish and motion layer (last file, so it wins).
+   One motion language and a set of shared interaction states on top of
+   the design system in file 21. Rules here are global and component-
+   level; page layouts stay in their own files.
+
+   Motion tokens (use these, not raw values):
+     --m-micro  120ms  press, toggles, small colour changes
+     --m-hover  150ms  hover and focus
+     --m-pop    180ms  dropdowns, popovers, tooltips, toasts in
+     --m-modal  220ms  dialogs
+     --m-page   260ms  page content appearing, tab panels
+     --m-layout 320ms  larger layout changes (accordions, sidebars)
+   Easing: --ease-out for things arriving, --ease-in-quick for leaving,
+   --ease-std for state changes. No springs or overshoot.
+   Everything that moves is switched off by the global reduced-motion
+   rule in file 01 and the guards below.
+   ===================================================================== */
+
+:root{
+  --m-micro:120ms; --m-hover:150ms; --m-pop:180ms; --m-modal:220ms; --m-page:260ms; --m-layout:320ms;
+  --ease-std:cubic-bezier(.2,0,0,1); --ease-in-quick:cubic-bezier(.4,0,1,1);
+  /* semantic aliases on top of file 21, so new rules read by meaning */
+  --surface:var(--card); --surface-raised:var(--card); --border:var(--line); --border-strong:var(--line-strong);
+  --text:var(--ink); --text-muted:var(--ink-soft); --info:#2563EB; --info-ink:#1D4ED8; --info-bg:#EFF4FF;
+  --success:var(--pass); --warning:var(--amber); --danger:var(--fail);
+  --focus-ring:0 0 0 2px var(--card),0 0 0 4px color-mix(in srgb,var(--accent) 70%,transparent);
+}
+:root[data-theme="dark"]{
+  --surface-raised:#171E2E; --info:#93C5FD; --info-ink:#BFDBFE; --info-bg:rgba(147,197,253,.12);
+}
+
+/* ---------- 1. Page loading and transitions ----------
+   The sidebar and header are visible straight away; only the page content waits for the account to load,
+   so moving between pages never shows a blank screen. Links navigate immediately (no fade-out delay).
+   Cross-document view transitions were tried and removed: Chrome aborts them with console errors on
+   reloads, redirects and quick successive navigations, which existing regression suites caught. */
+.dashboard-shell{opacity:1!important;transition:none!important}
+.dashboard-shell:not(.is-ready) .dash-main{opacity:0}
+.dashboard-shell:not(.is-ready) .dash-user > :not(.theme-toggle-btn){opacity:0}
+.dashboard-shell.is-ready .dash-main,.dashboard-shell.is-ready .dash-user > *{opacity:1;transition:opacity var(--m-page) var(--ease-out)}
+@media (prefers-reduced-motion:no-preference){
+
+  /* content settles in once: shorter and tighter than before (was 500ms with up to 280ms of delays) */
+  .dashboard-shell.is-ready .dash-main > :nth-child(-n+8){animation:sa-rise var(--m-page) var(--ease-out) backwards!important}
+  .dashboard-shell.is-ready .dash-main > :nth-child(2){animation-delay:30ms!important}
+  .dashboard-shell.is-ready .dash-main > :nth-child(3){animation-delay:60ms!important}
+  .dashboard-shell.is-ready .dash-main > :nth-child(4){animation-delay:90ms!important}
+  .dashboard-shell.is-ready .dash-main > :nth-child(n+5){animation-delay:120ms!important}
+  @keyframes sa-rise{from{opacity:0;transform:translateY(6px)}}
+  @keyframes sa-appear{from{opacity:0}}
+  /* tab panels and re-rendered sections fade in when swapped */
+  .ag-panel > *,.tab-panel.is-active,.tab-panel:not([hidden]):not(.is-hidden){animation:sa-appear var(--m-pop) var(--ease-out)}
+}
+
+/* ---------- 2. Buttons ---------- */
+:is(.submit-btn,.btn-solid,.logout-btn,.btn-ghost,.dx-btn,.ag-root .dx-btn,.confirm-dialog-actions button,.theme-toggle-btn,.report-tab,.ft-link){
+  transition:background-color var(--m-hover) var(--ease-std),border-color var(--m-hover) var(--ease-std),color var(--m-hover) var(--ease-std),box-shadow var(--m-hover) var(--ease-std),transform var(--m-micro) var(--ease-std),opacity var(--m-hover) var(--ease-std)!important}
+:is(.submit-btn,.btn-solid,.logout-btn,.btn-ghost,.dx-btn,.confirm-dialog-actions button):focus-visible{outline:none!important;box-shadow:var(--focus-ring)!important}
+/* the dashboard promo button clears its shadow with an id-level selector; keep its focus ring */
+:root:not(#_) .dash-main .hd-promo .submit-btn.submit-btn:focus-visible{box-shadow:0 0 0 2px var(--accent),0 0 0 4px #fff!important}
+:is(.submit-btn,.btn-solid,.logout-btn,.btn-ghost,.dx-btn):disabled:not(.is-loading):not(.is-done){opacity:.5;cursor:not-allowed}
+/* busy state (ui-helpers busy()): keeps the label for screen readers, shows a spinner, holds the width */
+:is(.submit-btn,.btn-solid,.logout-btn,.dx-btn,.btn-ghost).is-loading{position:relative;color:transparent!important;pointer-events:none;cursor:progress}
+:is(.submit-btn,.btn-solid,.logout-btn,.dx-btn,.btn-ghost).is-loading::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-color:#fff #fff transparent transparent;animation:sa-spin .7s linear infinite}
+:is(.logout-btn,.dx-btn,.btn-ghost).is-loading::after{border-color:var(--ink) var(--ink) transparent transparent}
+@keyframes sa-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){:is(.submit-btn,.btn-solid,.logout-btn,.dx-btn,.btn-ghost).is-loading::after{animation:none;border-color:currentColor;opacity:.6}}
+/* copy feedback (ft-common copyText) */
+.is-copied{color:var(--pass-ink)!important;border-color:color-mix(in srgb,var(--pass) 45%,var(--line))!important}
+/* icon buttons in the header share one size and a quiet hover */
+.dash-header .theme-toggle-btn{width:var(--ctl-md);height:var(--ctl-md)}
+.dash-header .theme-toggle-btn:hover{background:var(--surface-2)!important;border-color:var(--line-strong)!important}
+
+/* ---------- 3. Inputs ---------- */
+:is(.dash-main,.confirm-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea){transition:border-color var(--m-hover) var(--ease-std),box-shadow var(--m-hover) var(--ease-std),background-color var(--m-hover) var(--ease-std)}
+:is(.dash-main,.confirm-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea):hover:not(:disabled):not(:focus){border-color:var(--line-strong)}
+:is(.dash-main,.confirm-dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,textarea):focus-visible{outline:none!important;border-color:var(--accent)!important;box-shadow:var(--ring)!important}
+:is(.dash-main,.confirm-dialog) :is(input,select,textarea)[aria-invalid="true"]{border-color:var(--fail)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--fail) 18%,transparent)!important}
+:is(.dash-main,.confirm-dialog) :is(input,select,textarea):disabled{background:var(--surface-2)!important;color:var(--ink-faint);cursor:not-allowed}
+:is(.dash-main,.confirm-dialog) input::placeholder,:is(.dash-main,.confirm-dialog) textarea::placeholder{color:var(--ink-faint);opacity:1}
+.dash-main input[type=checkbox],.dash-main input[type=radio],.confirm-dialog input[type=checkbox]{accent-color:var(--accent)}
+
+/* ---------- 4. Tabs ----------
+   The report page slides one indicator (file 06 + report-render.js). Every other tab row gets the same
+   underline drawn per tab, so the active tab is never shown by colour alone. */
+.report-tabs:not(:has(.tab-indicator)) .report-tab{border-bottom:2px solid transparent}
+.report-tabs:not(:has(.tab-indicator)) .report-tab.is-active{border-bottom-color:var(--accent);color:var(--ink)}
+.report-tab:hover:not(.is-active){color:var(--ink)}
+.report-tab:focus-visible{outline:none!important;box-shadow:inset 0 0 0 2px var(--accent)!important;border-radius:var(--r-sm) var(--r-sm) 0 0}
+
+/* ---------- 5. Cards, KPIs and tables ---------- */
+.vz2-kpi,.ag-client,.hd-tr:not(.hd-th){transition:border-color var(--m-hover) var(--ease-std),box-shadow var(--m-hover) var(--ease-std),background-color var(--m-hover) var(--ease-std)}
+.vz2-kpi:hover{border-color:var(--line-strong)}
+.vz2-kpi dd,.ag-score,.ws-stats dd,.ag-table td,.np td,.hd-scorepill,.inv-lines td,.inv-sum dd,.inv-meta strong{font-variant-numeric:tabular-nums}
+.ag-table tbody tr,.np tbody tr{transition:background-color var(--m-micro) var(--ease-std)}
+.ag-table tbody tr:hover,.np tbody tr:hover{background:var(--surface-2)}
+.dash-main .ag-table th{font:600 11px var(--font-body)!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:var(--ink-soft)!important}
+
+/* ---------- 6. Charts: draw in once, gently ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .vz2-bt i{transform-origin:left center;animation:sa-grow-x 420ms var(--ease-out) backwards}
+  .vz2-bars li:nth-child(2) .vz2-bt i{animation-delay:40ms}.vz2-bars li:nth-child(3) .vz2-bt i{animation-delay:80ms}
+  .vz2-bars li:nth-child(n+4) .vz2-bt i{animation-delay:120ms}
+  .vz2-donut svg,.vz2-scorering svg,.vz2-svg{animation:sa-appear 360ms var(--ease-out)}
+  .vz2-st{transform-origin:left center;animation:sa-grow-x 420ms var(--ease-out) backwards}
+  @keyframes sa-grow-x{from{transform:scaleX(0)}}
+}
+.vz2-tip{transition:opacity var(--m-micro) var(--ease-std)!important}
+
+/* ---------- 7. Popovers, dropdowns, notifications ---------- */
+.nt-pop:not([hidden]){animation:sa-pop var(--m-pop) var(--ease-out);transform-origin:top right}
+@keyframes sa-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+.nt-pop li a{transition:background-color var(--m-micro) var(--ease-std)}
+.nt-dot:not([hidden]){animation:sa-appear var(--m-pop) var(--ease-out)}
+
+/* ---------- 8. Dialogs ---------- */
+.confirm-backdrop{background:rgba(10,14,25,.45)!important;backdrop-filter:none!important}
+:root[data-theme="dark"] .confirm-backdrop{background:rgba(0,0,0,.6)!important}
+.confirm-dialog{border:1px solid var(--line)!important;border-radius:var(--r-lg)!important;box-shadow:var(--sh-lg)!important;background:var(--surface-raised)!important;padding:24px!important;width:min(440px,calc(100vw - 32px))!important;max-width:none!important}
+.confirm-dialog-icon{background:var(--accent-soft)!important;color:var(--accent-ink)!important}
+.confirm-dialog-icon.is-danger{background:var(--fail-bg)!important;color:var(--fail-ink)!important}
+.confirm-dialog h3{font:700 17px/1.3 var(--font-display)!important;color:var(--ink);letter-spacing:-.01em}
+.confirm-field{display:flex;flex-direction:column;gap:6px;margin:16px 0 0;font:650 13px var(--font-display);color:var(--ink)}
+.confirm-field :is(input,textarea){width:100%;box-sizing:border-box;min-height:var(--ctl-lg);border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--card);color:var(--ink);padding:10px 12px;font:500 14px/1.45 var(--font-body);resize:vertical}
+.confirm-err{margin:6px 0 0!important;color:var(--fail-ink)!important;font:600 13px var(--font-body)!important}
+.confirm-dialog-actions{gap:8px!important;margin-top:20px!important}
+.confirm-dialog-actions button{min-height:var(--ctl-md);border-radius:var(--r-md)!important;font:600 14px var(--font-body)!important;padding:0 16px!important}
+.confirm-btn-cancel{border:1px solid var(--line-strong)!important;background:var(--card)!important;color:var(--ink)!important}
+.confirm-btn-ok.is-danger{background:var(--fail-ink)!important;color:#fff!important;border:0!important}
+:root[data-theme="dark"] .confirm-btn-ok.is-danger{background:#DC2626!important}
+@media (max-width:480px){.confirm-dialog-actions{flex-direction:column-reverse}.confirm-dialog-actions button{width:100%}}
+
+/* ---------- 9. Toasts: a calm surface with a status icon, not a full block of colour ---------- */
+.toast{background:var(--surface-raised)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-left-width:3px!important;box-shadow:var(--sh-lg)!important;border-radius:var(--r-md)!important;transition:opacity var(--m-pop) var(--ease-out),transform var(--m-pop) var(--ease-out)!important;transform:translateY(8px)}
+.toast.is-in{transform:none}
+.toast.is-out{transition-duration:var(--m-micro)!important;transform:translateY(4px)}
+.toast.is-success{border-left-color:var(--pass)!important}.toast.is-success .toast-icon{color:var(--pass-ink)}
+.toast.is-error{border-left-color:var(--fail)!important}.toast.is-error .toast-icon{color:var(--fail-ink)}
+.toast.is-info{border-left-color:var(--accent)!important}.toast.is-info .toast-icon{color:var(--accent-ink)}
+.toast-close:hover{background:var(--surface-3)!important}
+.toast-progress{opacity:.18!important}
+
+/* ---------- 10. Accordions (details) ---------- */
+details > summary{transition:color var(--m-hover) var(--ease-std)}
+@media (prefers-reduced-motion:no-preference){
+  details[open] > summary ~ *:not(script){animation:sa-appear var(--m-pop) var(--ease-out)}
+}
+
+/* ---------- 11. Agency, workspace and portal states ---------- */
+.ws-task{transition:border-color var(--m-hover) var(--ease-std),box-shadow var(--m-page) var(--ease-std)}
+.ws-task.is-flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft-2)}
+.ws-st{transition:background-color var(--m-hover) var(--ease-std),color var(--m-hover) var(--ease-std)}
+/* internal-only information is marked the same way everywhere: a dashed edge and a "Team only" tag */
+.ws-notes{border:1px dashed var(--line-strong)!important;border-radius:var(--r-sm);padding:8px 12px!important}
+.ag-notes{border-style:dashed!important}
+.ws-team-tag{display:block;margin:0 0 2px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);white-space:normal}
+.ag-loading{display:flex;align-items:center;gap:10px}
+.ag-loading::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line-strong);border-top-color:var(--accent);animation:sa-spin .8s linear infinite}
+@media (prefers-reduced-motion:reduce){.ag-loading::before{animation:none}}
+
+/* ---------- 12. Dashboard ---------- */
+
+/* ---------- 13. Invoice: a document, not a banner ----------
+   White paper in both themes (it prints and exports as a PDF), brand text instead of a gradient band,
+   a plain status label, aligned tabular amounts. */
+.inv{border-radius:var(--r-md)!important;box-shadow:var(--sh-md)!important;border:1px solid #E4E7EE!important}
+.inv-band{background:#fff!important;color:#111827!important;padding:32px 40px 24px!important;border-bottom:1px solid #E6E9EF;align-items:flex-start!important}
+.inv-band .inv-brand{color:#111827!important;font:800 22px/1.1 var(--font-display)!important;letter-spacing:-.02em}
+.inv-tag{opacity:1!important;color:#5B6475;font:600 11px var(--font-body)!important;letter-spacing:.08em!important;margin-top:6px!important}
+.inv-stamp{transform:none!important;border:1px solid currentColor!important;border-radius:var(--r-pill)!important;padding:4px 12px!important;font:700 11px var(--font-body)!important;letter-spacing:.08em!important;background:transparent!important}
+.inv-stamp.is-paid{color:#0B7A55!important;background:#E8F7F1!important;border-color:#B7E4D2!important}
+.inv-stamp.is-ref{color:#9A3412!important;background:#FFF1EA!important;border-color:#FBD3BF!important}
+@media (min-width:701px){
+  .inv-meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.2fr)}
+  .inv-meta>div:first-child strong{white-space:nowrap}
+}
+@media (max-width:700px){.inv-meta strong{overflow-wrap:anywhere}}
+.inv-meta .inv-due{background:#F8F9FC!important}
+.inv-meta .inv-due strong{color:#111827!important;font:800 22px var(--font-display)!important}
+.inv-lines td,.inv-lines th{border-bottom:1px solid #EEF0F4}
+.inv-lines thead th{background:transparent!important;border-bottom:1px solid #D3D8E2;font:600 11px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:#5B6475}
+.inv-sum .inv-tot{border-top:1px solid #111827!important}
+/* one continuous rule above the total: no column gap, spacing moves into the label cell */
+.inv-sum dl{column-gap:0!important}.inv-sum dt{padding-right:36px}
+.inv-pay{border-top:1px solid #EEF0F4!important}
+
+/* ---------- 14. Small screens ---------- */
+@media (max-width:360px){
+  .dashboard-shell.has-nav-rail .dash-main{padding-inline:12px!important}
+  .ag-head{padding:12px!important}
+  .ws-stats{gap:12px}
+}
+
+/* ---------------------------------------------------------------
+   15. Narrow-phone fixes found by the R273 overflow sweep (320px)
+   --------------------------------------------------------------- */
+.dash-header .dash-user{flex-shrink:0}
+@media (max-width:980px){.pf-layout{grid-template-columns:minmax(0,1fr)}}
+.ws-grid{grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+@media (max-width:860px){.ws-top{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:400px){
+  .dash-header{gap:8px}
+  .dash-header .dash-user{gap:4px!important}
+  .dash-header .logout-btn{padding:0 10px!important;font-size:13px}
+}
+
+/* ---------------------------------------------------------------
+   16. Agency components: people, roles, visibility, search, switch
+   --------------------------------------------------------------- */
+.ag-person{display:flex;align-items:center;gap:10px;min-width:0}
+.ag-person > span:last-child{min-width:0;overflow-wrap:anywhere}
+.ag-avatar{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  font:600 12px/1 var(--font-display,inherit);letter-spacing:.02em;background:var(--accent-soft,var(--surface-2));color:var(--accent-deep,var(--accent));border:1px solid var(--line)}
+.ag-avatar.is-client{background:var(--surface-2);color:var(--ink-soft)}
+.ag-role{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--ink-soft);text-transform:capitalize;white-space:nowrap}
+.ag-role.is-owner{background:var(--accent-soft,var(--surface-2));color:var(--accent-deep,var(--accent));border-color:transparent}
+.ag-role.is-admin{color:var(--ink);border-color:var(--ink-faint,var(--line))}
+.ag-role.is-client{border-style:dashed}
+.ag-vis{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.ag-vis svg{width:14px;height:14px;flex:0 0 auto;stroke:currentColor;fill:none}
+.ag-vis.is-shared{color:var(--pass-ink);font-weight:600}
+.ag-search{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.ag-search > svg{position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--ink-faint,var(--ink-soft));pointer-events:none;stroke:currentColor;fill:none}
+.ag-search input{flex:1 1 240px;max-width:420px;padding-left:36px!important}
+.ag-search [role=status]{font-size:13px;color:var(--ink-soft)}
+/* Share switch: native checkbox stays focusable and announced as a switch */
+.ag-switch-t{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:13px;color:var(--ink-soft);user-select:none}
+.ag-switch-t input{position:absolute;opacity:0;width:36px;height:20px;margin:0;cursor:pointer}
+.ag-sw{position:relative;flex:0 0 auto;width:36px;height:20px;border-radius:999px;background:color-mix(in srgb,var(--ink-soft) 70%,var(--card));border:1px solid transparent;
+  transition:background-color var(--m-micro) var(--ease-std),border-color var(--m-micro) var(--ease-std)}
+.ag-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.25);
+  transition:transform var(--m-micro) var(--ease-std)}
+.ag-switch-t input:checked + .ag-sw{background:var(--accent);border-color:var(--accent)}
+.ag-switch-t input:checked + .ag-sw::after{transform:translateX(16px)}
+.ag-switch-t input:checked ~ span:last-child{color:var(--ink);font-weight:600}
+.ag-switch-t input:focus-visible + .ag-sw{box-shadow:var(--focus-ring)}
+.ag-switch-t input:disabled + .ag-sw{opacity:.5}
+/* Long URLs in a free-tool hero summary must wrap instead of widening the page (found at 320px). */
+.rp-hero-t{min-width:0}
+.rp-hero-t .rp-sub{overflow-wrap:anywhere}

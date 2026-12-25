@@ -1,0 +1,265 @@
+/* ---------- Auth page layout ---------- */
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+}
+
+@media (max-width: 860px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .pitch { display: none; }
+}
+
+.pitch {
+  background: var(--pitch-bg);
+  color: #F5F5F7;
+  padding: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.pitch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(245,245,247,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,245,247,0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  position: relative;
+  z-index: 1;
+}
+.brand span { color: #4FC3E3; }
+
+.pitch-main {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+}
+
+.pitch-eyebrow {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: #8AD9EE;
+  margin: 0 0 14px;
+}
+
+.pitch-main h1 {
+  font-family: var(--font-display);
+  font-size: 38px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 16px;
+}
+
+.pitch-main p {
+  color: rgba(245,245,247,0.7);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.ticker {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid rgba(245,245,247,0.15);
+  padding-top: 20px;
+}
+
+.ticker-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(245,245,247,0.45);
+  margin: 0 0 12px;
+}
+
+#ticker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 132px;
+}
+
+#ticker-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  padding: 7px 0;
+  color: rgba(245,245,247,0.55);
+}
+
+#ticker-list li.is-checking { color: #F5F5F7; }
+#ticker-list li.is-checking .tick {
+  color: #4FC3E3;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+#ticker-list li.is-done .tick { color: #4ADE80; }
+#ticker-list li .tick { width: 16px; text-align: center; }
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Auth card ---------- */
+
+.auth-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  background: var(--bg);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+}
+
+.auth-card h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.mode-sub {
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin: 0 0 28px;
+}
+
+.mode-sub button {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 4px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.field {
+  margin-bottom: 16px;
+}
+
+.field.is-hidden { display: none; }
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.field input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form-error {
+  display: none;
+  font-size: 13px;
+  color: var(--fail);
+  background: rgba(193,85,61,0.08);
+  border: 1px solid rgba(193,85,61,0.25);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+.form-error.is-visible { display: block; }
+
+.submit-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+}
+.submit-btn:hover:not(:disabled) { background: var(--accent-deep); box-shadow: 0 4px 14px rgba(53,99,233,0.28); transform: translateY(-1px); }
+.submit-btn:active:not(:disabled) { transform: scale(0.98); box-shadow: none; }
+/* While a page's fetch is in flight it sets the button's own `disabled`
+   attribute (every tool page already does this) — pure CSS turns that
+   into a proper loading state (dimmed text, spinner) with no JS change
+   needed anywhere the button already gets disabled. */
+/* Only a genuinely in-flight button spins — a button disabled for any
+   other reason (e.g. "Added" after a one-off action) keeps its label
+   via .is-done, so disabled never visually claims to still be loading. */
+.submit-btn:disabled:not(.is-done) {
+  opacity: 0.85;
+  cursor: wait;
+  transform: none;
+  box-shadow: none;
+  color: transparent;
+  position: relative;
+}
+.submit-btn:disabled:not(.is-done)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.submit-btn:disabled.is-done {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.forgot-row {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.forgot-row button {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+

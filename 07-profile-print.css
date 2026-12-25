@@ -1,0 +1,83 @@
+/* ---------- Profile photo upload ---------- */
+
+.avatar-upload {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.avatar-upload-circle {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  flex: none;
+}
+.avatar-upload-circle .user-avatar {
+  width: 76px;
+  height: 76px;
+  font-size: 26px;
+}
+.avatar-edit-btn {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--card);
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.avatar-edit-btn:hover { background: var(--accent-deep); transform: scale(1.06); }
+.avatar-edit-btn:active { transform: scale(0.94); }
+.avatar-edit-btn svg { width: 14px; height: 14px; }
+.avatar-upload-actions { display: flex; flex-direction: column; gap: 6px; }
+.avatar-upload-hint { font-size: 12px; color: var(--ink-soft); margin: 0; }
+.avatar-upload-links { display: flex; gap: 14px; font-size: 13px; }
+.avatar-upload-links button {
+  background: none; border: none; padding: 0; cursor: pointer;
+  color: var(--accent); font-weight: 600; font-size: inherit;
+}
+.avatar-upload-links button:hover { text-decoration: underline; }
+.avatar-upload-links button.is-danger { color: var(--fail, #C1553D); }
+.avatar-upload-links button:disabled { opacity: 0.5; cursor: default; text-decoration: none; }
+
+@keyframes avatarPop {
+  0% { transform: scale(0.85); opacity: 0.4; }
+  60% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.avatar-upload-circle .user-avatar.is-updating { animation: avatarPop 0.35s ease; }
+
+/* Success flash on the account form's status line — reuses .form-status'
+   own slide-in, adds a quick color pulse so "Saved." reads as a genuine
+   confirmation rather than plain text appearing. */
+.form-status.is-success { color: var(--pass, #2F8F6F); font-weight: 600; }
+
+/* ---------- Print (browser's own "Print to PDF", free on every plan) ----------
+   The Agency plan's PDF export (html2pdf) produces a polished, styled
+   document — this is a plainer, zero-cost fallback so anyone can hit
+   Cmd/Ctrl+P and get a readable printed report, not a truncated
+   sidebar-and-nav mess. */
+@media print {
+  .nav-rail, .nav-panel, .dash-header, #track-btn, #share-btn, #pdf-btn,
+  .logout-btn, #share-status, .row-delete, .finding-chevron {
+    display: none !important;
+  }
+  .dashboard-shell { display: block; }
+  .dash-main { padding: 0; }
+  .category-card, .metric-card, .placeholder-card, .chart-card {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #ccc;
+    animation: none;
+  }
+  body { animation: none; background: #fff; }
+  a[href]::after { content: none; }
+}
+

@@ -1,0 +1,21 @@
+/* ===== Round 270: sidebar search focus, Site Audit finding panels + scan comparison ===== */
+
+/* Sidebar "Search tools" (tool-skin.js .np-find): the wrapper gets a 2px ring and the input itself carries
+   a 2px underline, so focus shows as a change of shape and thickness, not only colour. No layout shift:
+   both are box-shadows. */
+.np-findwrap .np-find:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)!important;background:var(--card)!important}
+.np-find input:focus-visible,.np-find input:focus{box-shadow:inset 0 -2px 0 var(--accent);outline:none}
+.np-find:focus-within svg{color:var(--accent)}
+.np-find:focus-within .np-find-k{opacity:0}
+@media (forced-colors:active){.np-find:focus-within{outline:2px solid Highlight;outline-offset:2px}}
+@media (prefers-reduced-motion:no-preference){.np-findwrap .np-find{transition:border-color .15s,box-shadow .15s,background-color .15s}}
+
+/* Site Audit: Findings tab (diag-report panel inside the report page) and scan comparison */
+.sa-fx{margin:0 0 20px}
+.sa-fx .rh{margin-top:0}
+.sa-cmp .cmp-base{margin-top:10px}
+.sa-cmp .sa-cmp-base{margin:8px 0 14px}
+.sa-cmp .vz2-kpis{margin:0 0 16px}
+.sa-cmp .sa-cmp-cols{margin:0 0 12px}
+.sa-cmp .cmp-c li small{display:block;color:var(--ink-soft);font-size:12px;margin-top:2px}
+.sa-cmp .sa-cmp-charts{margin-top:14px}

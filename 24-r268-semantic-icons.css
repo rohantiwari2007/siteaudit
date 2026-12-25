@@ -1,0 +1,14 @@
+/* Round 268 — semantic icon colours for navigation (tones set by js/tool-skin.js toneSkin()).
+   core = indigo, ai = purple, analytics = teal, success = green. Amber/red stay reserved for warning and
+   error states in reports, so a navigation icon never looks like an alert. Labels keep the ink colour. */
+:root{--tone-core:#4F46E5;--tone-ai:#7C3AED;--tone-analytics:#0F766E;--tone-success:#15803D}
+:root[data-theme="dark"]{--tone-core:#A5B4FC;--tone-ai:#C4B5FD;--tone-analytics:#5EEAD4;--tone-success:#86EFAC}
+[data-tone="core"]{--tone:var(--tone-core)}[data-tone="ai"]{--tone:var(--tone-ai)}
+[data-tone="analytics"]{--tone:var(--tone-analytics)}[data-tone="success"]{--tone:var(--tone-success)}
+
+.nav-panel a[data-tone] .np-ico,.nav-panel a[data-tone]:hover .np-ico,
+.nav-panel a[data-tone].is-active .np-ico,:root:not([data-theme="dark"]) .nav-panel a[data-tone].is-active .np-ico{color:var(--tone)!important}
+.nav-panel a[data-tone]:not(.is-active) .np-ico{opacity:.82}
+.nav-panel a[data-tone]:hover .np-ico{opacity:1}
+.nav-rail a.nav-rail-item[data-tone] svg{color:var(--tone)}
+.nav-rail a.nav-rail-item[data-tone]:not(.is-active) svg{opacity:.85}

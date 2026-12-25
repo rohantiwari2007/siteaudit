@@ -1,0 +1,34 @@
+// Unit tests for the pure checklist helpers (frontend/js/checklist-data.js, fix-meta.js).
+const fs = require("fs"), assert = require("assert");
+const load = async (f) => import("data:text/javascript;base64," + Buffer.from(fs.readFileSync(__dirname + "/../frontend/js/" + f, "utf8")).toString("base64"));
+let pass = 0, fail = 0;
+const ck = (n, fn) => { try { fn(); pass++; } catch (e) { fail++; console.error("FAIL:", n, "-", e.message); } };
+(async () => {
+  const D = await load("checklist-data.js"), M = await load("fix-meta.js");
+  const T = 1760000000000;
+  ck("normHost keeps keyword phrases readable", () => { assert.strictEqual(D.normHost("Maxi  Taxi"), "maxi taxi"); assert.strictEqual(D.normHost("https://www.A.com/x"), "a.com"); });
+  const mk = (o) => D.makeItem({ title: "Fix title", level: "bad", tool: "On-Page", site: "https://www.Example.com/x", ...o }, "u1", T, () => 0.5);
+  ck("makeItem normalises host, priority, id", () => { const i = mk({}); assert.strictEqual(i.site, "example.com"); assert.strictEqual(i.priority, "high"); assert.ok(i.id.startsWith("u1_")); assert.strictEqual(i.status, "todo"); assert.strictEqual(i.doneAt, null); });
+  ck("same finding -> same id (no duplicates)", () => assert.strictEqual(mk({}).id, mk({ site: "example.com" }).id));
+  ck("different site -> different id", () => assert.notStrictEqual(mk({}).id, mk({ site: "other.com" }).id));
+  ck("custom items get unique ids and no dedupe key", () => { const a = D.makeItem({ title: "x", level: "custom" }, "u1", T, () => 0.1), b = D.makeItem({ title: "x", level: "custom" }, "u1", T, () => 0.9); assert.notStrictEqual(a.id, b.id); assert.strictEqual(a.dedupeKey, ""); });
+  ck("empty title rejected", () => assert.strictEqual(D.makeItem({ title: "   " }, "u1"), null));
+  ck("lengths clipped to the rules limits", () => { const i = mk({ title: "a".repeat(500), note: "n".repeat(5000), fix: "f".repeat(5000) }); assert.ok(i.title.length <= 240 && i.note.length <= 2000 && i.fix.length <= 1200); });
+  ck("bad enums fall back", () => { const i = mk({ priority: "urgent", effort: "huge", status: "x", level: "nope", due: "tomorrow" }); assert.strictEqual(i.effort, "medium"); assert.strictEqual(i.status, "todo"); assert.strictEqual(i.level, "custom"); assert.strictEqual(i.due, ""); });
+  ck("toDoc drops id and undefined", () => { const d = D.toDoc({ ...mk({}), extra: undefined }); assert.ok(!("id" in d) && !("extra" in d)); assert.strictEqual(d.ownerId, "u1"); });
+  const items = [mk({ title: "A", due: "2026-01-01" }), mk({ title: "B", status: "done", priority: "low" }), mk({ title: "C", status: "doing", priority: "medium", due: "2099-01-01" }), D.makeItem({ title: "D own", level: "custom" }, "u1", T + 5, () => 0.3)];
+  ck("stats + overdue", () => { const s = D.stats(items, "2026-06-01"); assert.deepStrictEqual([s.total, s.todo, s.doing, s.done, s.overdue, s.pct], [4, 2, 1, 1, 1, 25]); });
+  ck("filter open / status / search / overdue", () => { assert.strictEqual(D.filterItems(items, { status: "open" }).length, 3); assert.strictEqual(D.filterItems(items, { status: "done" }).length, 1); assert.strictEqual(D.filterItems(items, { q: "own" }).length, 1); assert.strictEqual(D.filterItems(items, { overdue: true }, "2026-06-01").length, 1); assert.strictEqual(D.filterItems(items, { tool: "Added by me" }).length, 1); });
+  ck("sort priority puts done last", () => { const s = D.sortItems(items, "priority"); assert.strictEqual(s[s.length - 1].title, "B"); assert.strictEqual(s[0].priority, "high"); });
+  ck("sort due: dated first, undated last among open", () => { const s = D.sortItems(items, "due").filter((i) => i.status !== "done"); assert.strictEqual(s[0].title, "A"); assert.strictEqual(s[s.length - 1].due, ""); });
+  ck("group by tool", () => { const g = D.groupItems(items, "tool"); assert.deepStrictEqual(g.map((x) => x.label).sort(), ["Added by me", "On-Page"]); });
+  ck("csv escapes quotes and blocks formula injection", () => { const c = D.toCsv([mk({ title: '=HYPERLINK("x")', note: 'a,"b"' })]); assert.ok(c.includes("\"'=HYPERLINK(\"\"x\"\")\"")); assert.ok(c.includes('"a,""b"""')); });
+  ck("markdown has progress + checkboxes", () => { const m = D.toMarkdown(items); assert.ok(m.includes("1 of 4 done") && m.includes("- [x] B") && m.includes("- [ ] A")); });
+  ck("keyFor is case/host insensitive", () => assert.strictEqual(D.keyFor("T", "https://WWW.a.com/p", "Hello"), D.keyFor("t", "a.com", "hello")));
+  ck("effort heuristics", () => { assert.strictEqual(M.effortFor("Missing meta description"), "quick"); assert.strictEqual(M.effortFor("LCP too slow"), "heavy"); assert.strictEqual(M.effortFor("Something unusual"), "medium"); });
+  ck("impact heuristics", () => { assert.strictEqual(M.impactFor("bad", "No title tag"), "high"); assert.strictEqual(M.impactFor("warn", "No favicon"), "low"); assert.strictEqual(M.impactFor("warn", "Thin page"), "medium"); });
+  ck("why text always present", () => { assert.ok(M.whyFor("bad", "No JSON-LD structured data").includes("rich results")); assert.ok(M.whyFor("warn", "zzz").length > 20); });
+  ck("time label", () => { assert.strictEqual(M.timeLabel([]), ""); assert.strictEqual(M.timeLabel(["quick"]), "20 minutes"); assert.ok(/hours/.test(M.timeLabel(["medium", "medium", "medium"]))); });
+  console.log(fail ? `${pass} passed, ${fail} FAILED` : `ALL PASS (${pass})`);
+  process.exit(fail ? 1 : 0);
+})();

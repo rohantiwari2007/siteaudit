@@ -1,0 +1,179 @@
+/* ---------- Toast notifications (js/ui-helpers.js showToast()) ----------
+   A quiet, stacking, auto-dismissing replacement for native alert() on
+   the handful of non-fatal failures/confirmations across the app (a
+   failed retry, a failed PDF export, a failed chat delete). Bottom-right
+   on desktop, full-width bottom sheet on phone widths so it never
+   overlaps a thumb-reachable action button. */
+.toast-viewport {
+  position: fixed;
+  z-index: 1000;
+  right: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 10px;
+  max-width: 360px;
+  pointer-events: none;
+}
+.toast {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 34px 12px 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: 0 8px 24px rgba(16,24,40,0.22), 0 2px 6px rgba(16,24,40,0.12);
+  font-size: 13px;
+  line-height: 1.45;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.toast.is-in { opacity: 1; transform: translateY(0) scale(1); }
+.toast.is-out { opacity: 0; transform: translateY(6px) scale(0.97); transition: opacity 0.18s ease, transform 0.18s ease; }
+.toast.is-success { background: var(--pass); color: #0B2418; }
+.toast.is-error { background: var(--fail); color: #2C0D06; }
+.toast.is-info { background: var(--ink); color: var(--bg); }
+:root[data-theme="dark"] .toast.is-success { color: #06170F; }
+:root[data-theme="dark"] .toast.is-error { color: #250A05; }
+.toast-icon { flex: none; margin-top: 1px; opacity: 0.9; }
+.toast-msg { flex: 1; word-break: break-word; }
+.toast-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  border-radius: 5px;
+  transition: opacity 0.12s ease, background 0.12s ease;
+}
+.toast-close:hover { opacity: 1; background: rgba(0,0,0,0.12); }
+.toast-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 100%;
+  background: currentColor;
+  opacity: 0.35;
+  transform-origin: left center;
+  animation-name: toastProgressShrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes toastProgressShrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+@media (max-width: 560px) {
+  .toast-viewport { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+  .toast { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: opacity 0.15s ease; transform: none !important; }
+}
+
+/* ---------- In-page confirm dialog (js/ui-helpers.js: showConfirmDialog) ----------
+   Replaces window.confirm() everywhere it was used (report delete — row,
+   bulk, and the "Needs attention" banner — and AI Chat's delete-chat
+   button) with a real, themed, in-page dialog instead of unstyled
+   browser chrome. No CSS transition/animation properties here on
+   purpose — the entrance/exit play via the Web Animations API in JS
+   (see the showConfirmDialog comment) specifically so this dialog's
+   animation survives the site-wide "no UI animations" override just
+   below (`*, *::before, *::after { ...-duration: 0.0001s !important }`),
+   which would otherwise flatten a CSS-transition-based version of this
+   same effect to instant like it does everywhere else. */
+body.has-confirm-dialog { overflow: hidden; }
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(16, 20, 28, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.confirm-dialog {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(16,24,40,0.28), 0 4px 14px rgba(16,24,40,0.14);
+  padding: 22px 22px 18px;
+}
+.confirm-dialog-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.confirm-dialog-icon.is-danger { color: var(--fail); background: rgba(193,85,61,0.12); }
+.confirm-dialog h3 { margin: 0 0 8px; font-size: 16px; font-family: var(--font-display); }
+.confirm-dialog p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.confirm-dialog-actions button {
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+.confirm-btn-cancel {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.confirm-btn-cancel:hover { background: var(--surface-2, rgba(0,0,0,0.04)); }
+.confirm-btn-ok {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.confirm-btn-ok:hover { filter: brightness(1.06); }
+.confirm-btn-ok.is-danger { border-color: var(--fail); background: var(--fail); }
+@media (max-width: 480px) {
+  .confirm-dialog { max-width: none; }
+  .confirm-dialog-actions { flex-direction: column-reverse; }
+  .confirm-dialog-actions button { width: 100%; }
+}
+
+/* ---------- Smooth <details>/<summary> expand-collapse (js/dashboard-common.js) ----------
+   Applied globally via a delegated click listener rather than per-page
+   markup — every <details> already on the site (a finding's "How to
+   fix", the overflow "+N more keywords" list, backlink details, and any
+   future one) gets an animated open/close instead of the browser's
+   instant native snap, with zero changes needed on the pages that
+   render that markup. Only toggles `overflow: hidden` for the duration
+   of the animation (so a focus ring or a nested sticky element inside
+   an OPEN details block isn't permanently clipped) and never touches
+   the native ::marker — a plain <details> with no custom chevron (like
+   the "+N more keywords" overflow list) keeps its usual disclosure
+   triangle as the only page still relying on it, it just now animates
+   into place instead of a hard cut. */
+details.is-animating { overflow: hidden; }
+

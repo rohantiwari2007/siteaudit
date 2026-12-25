@@ -1,0 +1,522 @@
+/* =====================================================================
+   Round 276 — page-level redesigns.
+   Each section owns one page's composition. Earlier layers (16, 17, 19, 20, 21, 22) styled the
+   same elements with !important; overrides here use :root:not(#_) and are scoped to the new
+   containers so other pages are untouched.
+   ===================================================================== */
+
+/* ---------- AI Visibility Tracker: setup as one brief, not a vertical stepper ---------- */
+:root:not(#_) .aiv-form .aiv2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+:root:not(#_) .aiv2-run.aiv-aside{position:sticky;top:auto}
+:root:not(#_) .aiv2 .aiv-step{position:static;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+:root:not(#_) .aiv2 .field{margin:0}
+:root:not(#_) .aiv2 .field > label:not(.sr-only){position:static;width:auto;height:auto;clip:auto;overflow:visible;white-space:normal;display:block;margin:0 0 6px;font:var(--fw-semibold) 12.5px/1.3 var(--font-body);color:var(--ink-soft)}
+
+/* brand bar */
+:root:not(#_) .aiv2 .aiv2-brand.aiv-step{display:grid!important;grid-template-columns:44px minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:end;padding:16px 18px!important;border:1px solid var(--line)!important;border-radius:var(--r-lg)!important;background:var(--surface-2,var(--bg))!important}
+.aiv2-brand-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#fff}
+.aiv2-brand-ico svg{width:22px;height:22px}
+:root:not(#_) .aiv2-brand input{height:44px;font-size:15px;background:var(--card)}
+:root:not(#_) .aiv2-brand.is-done .aiv2-brand-ico{background:var(--pass-ink)}
+
+/* prompt + side panels */
+.aiv2-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.aiv2-side{display:grid;gap:16px;align-content:start}
+:root:not(#_) .aiv2 .aiv2-panel.aiv-step{border:1px solid var(--line)!important;border-radius:var(--r-lg)!important;background:var(--card)!important;padding:16px 18px!important;display:flex;flex-direction:column;gap:12px}
+.aiv2-ph{display:flex;align-items:flex-start;gap:10px}
+.aiv2-ph > div{flex:1;min-width:0}
+.aiv2-ph strong{display:block;font:var(--fw-semibold) 15px/1.3 var(--font-display);color:var(--ink)}
+.aiv2-ph small{display:block;margin-top:2px;font-size:13px;color:var(--ink-soft)}
+.aiv2-ph code{font-size:12px;padding:1px 5px;border-radius:4px;background:var(--surface-2,var(--bg));color:var(--ink)}
+.aiv2-k{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font:700 12px/1 var(--font-display);color:var(--ink-soft);background:var(--surface-2,var(--bg));border:1px solid var(--line)}
+:root:not(#_) .aiv2 .aiv-step.is-done .aiv2-k{background:var(--accent);border-color:var(--accent);color:#fff}
+:root:not(#_) .aiv2-prompts{min-height:100%}
+:root:not(#_) .aiv2-prompts .field{flex:1;display:flex}
+:root:not(#_) .aiv2-prompts textarea{flex:1;min-height:180px;font:14px/1.7 var(--font-body);resize:vertical}
+:root:not(#_) .aiv2-comp textarea{min-height:84px;font-size:14px;line-height:1.6}
+.aiv2-link{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;font-size:13.5px;font-weight:600;color:var(--accent-ink,var(--accent));text-decoration:none}
+.aiv2-link svg{width:15px;height:15px}
+.aiv2-link:hover{text-decoration:underline}
+
+/* platforms: compact rows with a switch, not large cards */
+:root:not(#_) .dash-main .aiv2 .aiv-plats:has(.aiv-pick){display:grid!important;grid-template-columns:1fr!important;gap:0!important;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick{display:grid!important;grid-template-columns:28px minmax(0,1fr) auto!important;grid-template-areas:"logo name check" "logo sub check"!important;align-items:center;column-gap:10px;row-gap:0;padding:9px 12px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:var(--card)!important;box-shadow:none!important;transform:none!important;min-height:52px}
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick:last-child{border-bottom:0!important}
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick:has(input:checked){background:var(--card)!important;border-color:var(--line)!important}
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick:not(.aiv-soon):hover{background:var(--surface-2,var(--bg))!important}
+:root:not(#_) .aiv2 .aiv-logo{width:28px;height:28px;border-radius:8px;font-size:12px;box-shadow:none}
+:root:not(#_) .dash-main .aiv2 .aiv-pick .aiv-pn{font-size:14px!important;font-weight:600!important}
+:root:not(#_) .dash-main .aiv2 .aiv-pick small{font-size:12px!important}
+/* the checkbox is drawn as a switch; it stays a real checkbox for keyboard and screen readers */
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick input[type=checkbox]{appearance:none;-webkit-appearance:none;width:34px!important;height:20px!important;border-radius:999px!important;border:0!important;background:radial-gradient(circle at 10px 50%,#fff 7px,transparent 7.6px),color-mix(in srgb,var(--ink) 22%,var(--line))!important;position:static!important;cursor:pointer;transition:background-color var(--m-micro,.15s) var(--ease-std,ease)}
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick input[type=checkbox]::after,:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick input[type=checkbox]::before{content:none!important;display:none!important}
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick input[type=checkbox]:checked{background:radial-gradient(circle at 24px 50%,#fff 7px,transparent 7.6px),var(--accent)!important}
+/* knob is drawn with a gradient so the input stays position:static (shell1 guards against overlaid checkboxes) */
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick.aiv-soon{opacity:1;border-style:solid!important;background:var(--surface-2,var(--bg))!important}
+:root:not(#_) .dash-main .aiv2 .aiv-plats .aiv-pick.aiv-soon :is(.aiv-pn,.aiv-logo){opacity:.6}
+
+/* run bar: the cost equation, budget and the button in one strip */
+:root:not(#_) .aiv2-run{position:sticky;bottom:12px;z-index:5;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"eq budget go" "fine fine fine";gap:10px 24px;align-items:center;padding:14px 18px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--sh-md,0 6px 20px rgba(15,23,42,.08))}
+.aiv2-eq{grid-area:eq;display:flex;align-items:center;gap:12px;margin:0}
+.aiv2-eq > div{display:flex;flex-direction:column-reverse;align-items:center;min-width:52px}
+.aiv2-eq dt{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.aiv2-eq dd{margin:0;font:700 24px/1.1 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.aiv2-eq > span{font:500 18px/1 var(--font-display);color:var(--ink-faint);margin-top:-12px}
+.aiv2-eq > div:last-child dd{color:var(--accent-ink,var(--accent))}
+:root:not(#_) .aiv2-run > *{border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
+.aiv2-budget{grid-area:budget;min-width:0;padding-left:24px}
+:root:not(#_) .aiv2-run > .aiv2-budget{border-left:1px solid var(--line)!important}
+:root:not(#_) .aiv2-budget .aiv-tok{margin:0 0 6px;font-size:13px}
+:root:not(#_) .aiv2-budget .aiv-tok b{font:700 18px/1 var(--font-display)!important}
+:root:not(#_) .aiv2-budget .aiv-meter{height:6px!important}
+:root:not(#_) .aiv2-budget .aiv-cost{margin:6px 0 0;font-size:12.5px}
+.aiv2-go{grid-area:go;display:grid;gap:6px;justify-items:end}
+:root:not(#_) .aiv2-go .aiv-run{min-width:220px;padding:12px 20px}
+.aiv2-fine{grid-area:fine;margin:0;font-size:12px;color:var(--ink-soft)}
+
+@media (max-width:1100px){
+  .aiv2-grid{grid-template-columns:1fr}
+  :root:not(#_) .aiv2-run{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"eq budget" "go go" "fine fine"}
+  .aiv2-go{justify-items:stretch}
+  :root:not(#_) .aiv2-go .aiv-run{width:100%}
+}
+@media (max-width:640px){
+  :root:not(#_) .aiv2 .aiv2-brand.aiv-step{grid-template-columns:1fr;padding:14px!important}
+  .aiv2-brand-ico{display:none}
+  :root:not(#_) .aiv2-run{position:static;grid-template-columns:1fr;grid-template-areas:"eq" "budget" "go" "fine";padding:14px}
+  .aiv2-eq{justify-content:space-between}
+  :root:not(#_) .aiv2-run > .aiv2-budget{padding-left:0;border-left:0!important;padding-top:10px;border-top:1px solid var(--line)!important}
+}
+@media print{.aiv2{display:none}}
+
+/* ================= Research tools: per-tool result anatomy ================= */
+:root:not(#_) .dash-main .ta-what.ta-what--anatomy{
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:32px;align-items:stretch;padding:0!important;overflow:hidden;
+}
+.ta-what--anatomy .ta-what-copy{padding:26px 0 26px 28px;display:flex;flex-direction:column;justify-content:center}
+.ta-anat{margin:0;padding:20px 22px 14px;background:var(--surface-2);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.ta-anat figcaption{font-size:12px;color:var(--ink-soft);line-height:1.4}
+.an-svg{display:block;width:100%;height:auto;max-height:280px}
+.an-svg .an-t{font:600 9.5px/1 var(--font-body);fill:var(--ink-soft)}
+.an-svg .an-card{fill:var(--card);stroke:var(--line);stroke-width:1}
+.an-svg .an-hi{stroke:var(--accent);stroke-width:1.4}
+.an-svg .an-f{fill:color-mix(in srgb,var(--ink) 10%,transparent)}
+.an-svg .an-a{fill:color-mix(in srgb,var(--accent) 45%,transparent)}
+.an-svg .an-b{fill:color-mix(in srgb,var(--ink) 28%,transparent)}
+.an-svg .an-warn{fill:color-mix(in srgb,var(--fail) 30%,transparent)}
+.an-svg .an-hl{fill:color-mix(in srgb,var(--amber) 34%,transparent)}
+.an-svg .an-ok{fill:var(--pass)}
+.an-svg .an-chip{fill:var(--card);stroke:var(--line)}
+.an-svg .an-p1{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+.an-svg .an-p2{fill:color-mix(in srgb,var(--pass) 24%,transparent)}
+.an-svg .an-p3{fill:color-mix(in srgb,var(--amber) 26%,transparent)}
+.an-svg .an-rule{stroke:var(--line);stroke-width:1}
+.an-svg .an-ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.an-svg .an-ar{fill:color-mix(in srgb,var(--accent) 12%,transparent);stroke:none}
+.an-svg .an-ring{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:14}
+.an-svg .an-ring-a{fill:none;stroke:color-mix(in srgb,var(--accent) 60%,transparent);stroke-width:14}
+.an-svg .an-c1{fill:color-mix(in srgb,var(--accent) 14%,transparent);stroke:var(--accent);stroke-width:1.2}
+.an-svg .an-c2{fill:color-mix(in srgb,var(--ink) 7%,transparent);stroke:color-mix(in srgb,var(--ink) 40%,transparent);stroke-width:1.2}
+@media (max-width:900px){
+  :root:not(#_) .dash-main .ta-what.ta-what--anatomy{grid-template-columns:1fr;gap:0}
+  .ta-what--anatomy .ta-what-copy{padding:22px 22px 18px}
+  .ta-anat{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:640px){.ta-anat{display:flex}:root:not(#_) .ta-what--anatomy .ta-anat .an-svg{max-height:220px}}
+
+/* SEO Writing Assistant: the draft is the main input, so it gets the full
+   width; keyword and Analyze sit on one row under it (was a 3-column squeeze). */
+:root:not(#_) #sw-form.report-form{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"text text" "kw go"!important;gap:14px 12px!important;align-items:end!important}
+:root:not(#_) #sw-form > .field:first-child{grid-area:kw;max-width:none!important;margin:0!important}
+:root:not(#_) #sw-form > .field:nth-child(2){grid-area:text;max-width:none!important}
+:root:not(#_) #sw-form #sw-keyword{max-width:none!important}
+:root:not(#_) #sw-form #sw-text{min-height:220px}
+:root:not(#_) #sw-form > .submit-btn{grid-area:go;margin:0!important}
+@media (max-width:640px){:root:not(#_) #sw-form.report-form{grid-template-columns:1fr!important;grid-template-areas:"text" "kw" "go"!important}:root:not(#_) #sw-form > .submit-btn{width:100%!important}}
+
+/* Tool hero forms stack into a column on phones; the 220px flex-basis then
+   acted as a 220px height and the fields sat right-aligned. Bug since R267. */
+@media (max-width:640px){
+  :root:not(#_) .dash-main .ws-hero > form.report-form .field{flex:0 0 auto!important;width:100%!important;align-self:stretch!important}
+}
+/* Phones: the icon tile sits above the title so the title and lede get the
+   full card width (they were indented by the 44px icon column). */
+@media (max-width:480px){
+  :root:not(#_) .dash-main .tool-head{flex-direction:column!important;align-items:flex-start!important;gap:12px!important}
+  :root:not(#_) .dash-main .tool-head-ico{width:40px!important;height:40px!important}
+}
+
+/* ================= AI Visibility: results overview ================= */
+:root:not(#_) .aiv-results .aiv-ov{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start;margin:4px 0 22px}
+:root:not(#_) .aiv-ov-l{display:grid;gap:16px;min-width:0}
+:root:not(#_) .aiv-ov-l .aiv-narr{margin:0!important}
+:root:not(#_) .aiv-ov-sov{padding:16px 18px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+:root:not(#_) .aiv-ov-sov .ft-sub,:root:not(#_) .aiv-ov-r > .ft-sub{margin:0 0 12px!important}
+:root:not(#_) .aiv-results .aiv-ov-r .aiv-plats-row{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+:root:not(#_) .aiv-ov-r .aiv-plat{padding:14px 16px!important;display:grid;gap:6px}
+:root:not(#_) .aiv-ov-r .aiv-plat h4{margin:0!important;font-size:13px}
+:root:not(#_) .aiv-ov-r .aiv-big{display:flex;align-items:baseline;gap:6px;font-size:28px!important}
+.aiv-big span{font:500 12px/1 var(--font-body);color:var(--ink-soft)}
+.aiv-pbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+.aiv-pbar i{display:block;height:100%;border-radius:3px;background:var(--ink-faint)}
+.aiv-plat.is-ok .aiv-pbar i{background:var(--pass)}.aiv-plat.is-warn .aiv-pbar i{background:var(--amber)}.aiv-plat.is-bad .aiv-pbar i{background:var(--fail)}
+:root:not(#_) .aiv-ov-r .aiv-plat dl{margin:4px 0 0!important}
+:root:not(#_) .aiv-ov-r .aiv-plat .aiv-pl-sent,:root:not(#_) .aiv-ov-r .aiv-plat .ft-note{margin:0!important;font-size:12px}
+:root:not(#_) .aiv-results .aiv-ov-t{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,680px),1fr));gap:8px 24px;align-items:start}
+:root:not(#_) .aiv-ov-t > section{min-width:0}
+:root:not(#_) .aiv-ov-t .ft-sub{margin-top:0!important}
+@media (max-width:1100px){:root:not(#_) .aiv-results .aiv-ov{grid-template-columns:1fr}}
+@media (max-width:420px){:root:not(#_) .aiv-results .aiv-ov-r .aiv-plats-row{grid-template-columns:1fr!important}}
+/* Setup: the prompts box no longer stretches to the side column's height. */
+:root:not(#_) .aiv2-grid{align-items:start}
+/* Past runs: Open/Delete were squeezed into letter-by-letter columns at 1024. */
+:root:not(#_) #aiv-hist td:last-child{min-width:76px}:root:not(#_) #aiv-hist td:last-child > *{white-space:nowrap;margin:2px 0}
+:root:not(#_) #aiv-hist td:nth-child(2){min-width:120px}
+:root:not(#_) #aiv-hist th{white-space:normal!important}:root:not(#_) #aiv-hist :is(th,td){padding-left:10px!important;padding-right:10px!important}
+
+/* ================= Prompt Explorer: composer + fan-out tree ================= */
+:root:not(#_) .pe2{display:grid;gap:14px}
+:root:not(#_) .pe2-q{margin:0!important}
+:root:not(#_) .pe2-q textarea{font-size:17px!important;line-height:1.45;padding:14px 16px!important;min-height:92px;background:var(--surface-2)!important;border-radius:var(--r-lg)!important}
+:root:not(#_) .pe2-q textarea:focus{background:var(--card)!important}
+:root:not(#_) .pe2-opts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+:root:not(#_) .pe2-opts .field{margin:0!important}
+.pe2-opt{font-weight:400;color:var(--ink-soft);margin-left:4px}
+.pe2-lab{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:0 0 6px}
+:root:not(#_) .pe2-plats .aiv-plats{display:flex;flex-wrap:wrap;gap:6px}
+:root:not(#_) .pe2-note{margin:0!important}
+@media (max-width:860px){:root:not(#_) .pe2-opts{grid-template-columns:1fr}}
+.pe2-empty .pe2-flow{list-style:none;margin:4px 0 14px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:pe}
+.pe2-flow li{position:relative;padding:14px 16px 14px 44px;border:1px solid var(--line);background:var(--card);counter-increment:pe}
+.pe2-flow li + li{border-left:0}
+.pe2-flow li:first-child{border-radius:var(--r-lg) 0 0 var(--r-lg)}.pe2-flow li:last-child{border-radius:0 var(--r-lg) var(--r-lg) 0}
+.pe2-flow li::before{content:counter(pe);position:absolute;left:14px;top:14px;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:700 11px/1 var(--font-body);background:var(--surface-2);color:var(--ink-soft);box-shadow:inset 0 0 0 1px var(--line)}
+.pe2-flow b{display:block;font-size:14px;color:var(--ink);margin-bottom:3px}
+.pe2-flow span{font-size:12.5px;line-height:1.4;color:var(--ink-soft)}
+@media (max-width:900px){.pe2-empty .pe2-flow{grid-template-columns:1fr 1fr}.pe2-flow li{border:1px solid var(--line)!important;border-radius:var(--r-md)!important}.pe2-empty .pe2-flow{gap:8px}}
+@media (max-width:480px){.pe2-empty .pe2-flow{grid-template-columns:1fr}}
+.pe2-res{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-bottom:8px}
+@media (max-width:1000px){.pe2-res{grid-template-columns:1fr}}
+.pe2-tree{position:relative}
+.pe2-root{display:grid;gap:2px;padding:12px 14px;border-radius:var(--r-md);background:color-mix(in srgb,var(--accent) 8%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
+.pe2-root span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.pe2-root b{font-size:15px;color:var(--ink)}
+.pe2-tree ul{list-style:none;margin:0 0 0 18px;padding:6px 0 0;border-left:2px solid var(--line)}
+.pe2-tree li{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:8px 0 0 18px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card)}
+.pe2-tree li::before{content:"";position:absolute;left:-20px;top:50%;width:18px;border-top:2px solid var(--line)}
+.pe2-qt{font-size:14px;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.pe2-eng{display:flex;gap:4px;flex-wrap:wrap}
+.pe2-e{font-style:normal;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-soft);box-shadow:inset 0 0 0 1px var(--line)}
+.pe2-chips{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pe2-chips li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:var(--r-md);background:var(--surface-2)}
+.pe2-chips b{font-size:13.5px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.pe2-chips span{font-size:12px;color:var(--ink-soft);text-align:right}
+
+/* ================= Citation Gap Finder ================= */
+.cg2-top{list-style:none;margin:6px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.cg2-top li{position:relative;display:grid;gap:8px;align-content:start;padding:16px 16px 14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+.cg2-top li:first-child{border-color:color-mix(in srgb,var(--fail) 35%,var(--line));background:color-mix(in srgb,var(--fail) 4%,var(--card))}
+.cg2-rank{position:absolute;right:14px;top:14px;font:700 12px/1 var(--font-body);color:var(--ink-soft)}
+.cg2-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-right:20px}
+.cg2-h b{font-size:15px;color:var(--ink);margin-right:2px}
+.cg2-n{margin:0;font-size:13px;color:var(--ink-soft)}.cg2-n strong{font:700 20px/1 var(--font-display);color:var(--fail-ink,var(--fail));margin-right:2px}
+.cg2-tip{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink-soft)}
+.cg2-bar{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden;min-width:60px}
+.cg2-bar i{display:block;height:100%;background:var(--fail);border-radius:3px}
+.cg2-cell{display:grid;grid-template-columns:auto minmax(60px,90px);align-items:center;gap:8px;justify-content:end}
+
+/* ================= Home dashboard ================= */
+/* One grid for the page: sites table beside a compact recent-reports column,
+   and the "what every report checks" list as a quiet strip at the end
+   instead of six marketing cards in the middle of the working area. */
+:root:not(#_) .dash-main:has(> #hd-kpis){display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:20px;align-content:start}
+:root:not(#_) .dash-main:has(> #hd-kpis) > *{grid-column:1 / -1;min-width:0}
+:root:not(#_) .dash-main:has(> #hd-kpis) > #hd-sites:not([hidden]){grid-column:1}
+:root:not(#_) .dash-main:has(> #hd-kpis) > #nr-recent:not([hidden]){grid-column:2;grid-row:span 1;align-self:start;margin:0!important}
+:root:not(#_) .dash-main:has(> #hd-kpis) > #hd-sites:not([hidden]) ~ #nr-recent:not([hidden]){order:0}
+:root:not(#_) .dash-main:has(> #hd-kpis) > .nr-checks{order:5}
+:root:not(#_) .dash-main:has(> #hd-kpis) > .info-note{order:6}
+:root:not(#_) .dash-main:has(> #hd-kpis) > #recent-related{order:7}
+/* recent reports as a card column */
+:root:not(#_) #nr-recent{padding:18px 18px 12px;border:1px solid var(--line);border-radius:var(--r-xl);background:var(--card)}
+:root:not(#_) #nr-recent .nr-h{margin:0 0 10px!important;font:var(--fw-semibold) 17px/1.2 var(--font-display)!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important}
+:root:not(#_) #nr-recent .nr-recent-list{display:grid;gap:0}
+:root:not(#_) #nr-recent .nr-recent-list > li{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:10px 0!important;margin:0!important}
+:root:not(#_) #nr-recent .nr-recent-list > li:first-child{border-top:0!important}
+/* checks strip */
+:root:not(#_) .dash-main:has(> #hd-kpis) > .nr-checks{margin-top:8px;padding:18px 0 0;border-top:1px solid var(--line)}
+:root:not(#_) .dash-main:has(> #hd-kpis) .nr-check-grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:16px!important}
+:root:not(#_) .dash-main:has(> #hd-kpis) .nr-check-grid > li{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important;display:block!important}
+:root:not(#_) .dash-main:has(> #hd-kpis) .nr-check-grid > li::before{width:28px!important;height:28px!important;margin:0 0 8px!important;position:static!important;display:grid!important}
+:root:not(#_) .dash-main:has(> #hd-kpis) .nr-check-grid b{display:block;font-size:13.5px!important;margin:0 0 3px}
+:root:not(#_) .dash-main:has(> #hd-kpis) .nr-check-grid span{display:block;font-size:12.5px!important;line-height:1.45;color:var(--ink-soft)}
+@media (max-width:1180px){:root:not(#_) .dash-main:has(> #hd-kpis) .nr-check-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (max-width:1024px){
+  :root:not(#_) .dash-main:has(> #hd-kpis){grid-template-columns:minmax(0,1fr)}
+  :root:not(#_) .dash-main:has(> #hd-kpis) > #hd-sites:not([hidden]),:root:not(#_) .dash-main:has(> #hd-kpis) > #nr-recent:not([hidden]){grid-column:1}
+}
+@media (max-width:560px){:root:not(#_) .dash-main:has(> #hd-kpis) .nr-check-grid{grid-template-columns:1fr 1fr!important}}
+:root:not(#_) .dash-main:has(> #hd-kpis){grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)}
+:root:not(#_) .dash-main:has(> #hd-kpis) > #hd-sites:not([hidden]),:root:not(#_) .dash-main:has(> #hd-kpis) > #nr-recent:not([hidden]){margin-top:0!important}
+:root:not(#_) #hd-sites .hd-tr > *{min-width:0}
+:root:not(#_) #hd-sites .hd-tr > :first-child :is(b,strong,a,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root:not(#_) #nr-recent .nr-recent-list > li{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+:root:not(#_) #nr-recent .nr-row{display:grid!important;grid-template-columns:34px minmax(0,1fr);grid-template-areas:"sc host" "sc meta";column-gap:10px;row-gap:1px;align-items:center;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;min-width:0;transform:none!important}
+:root:not(#_) #nr-recent .nr-sc{grid-area:sc}
+:root:not(#_) #nr-recent .nr-host{grid-area:host;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+:root:not(#_) #nr-recent :is(.nr-when,.nr-st){grid-area:meta;font-size:12px;color:var(--ink-soft);margin:0!important}
+:root:not(#_) #nr-recent .nr-st + .nr-when{display:none}
+:root:not(#_) #nr-recent .nr-rerun{border:0!important;background:none!important;box-shadow:none!important;padding:6px 4px!important;font-size:13px;color:var(--accent-ink,var(--accent))!important;min-height:0!important}
+:root:not(#_) #nr-recent .nr-rerun:hover{text-decoration:underline}
+@media (min-width:1025px){:root:not(#_) #hd-sites .hd-tr{grid-template-columns:minmax(190px,2.2fr) .7fr .8fr .9fr .7fr 44px!important}}
+@media (max-width:1024px){:root:not(#_) .dash-main:has(> #hd-kpis){grid-template-columns:minmax(0,1fr)}}
+
+/* ================= Report detail: overview header ================= */
+/* "How this score was built" and the errors / warnings / passed counts sit
+   side by side as one band, so the evidence for the score reads in one row
+   instead of two stacked strips of similar boxes. */
+@media (min-width:1181px){
+  :root:not(#_) #tab-panel-overview.is-active{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,300px);column-gap:16px;align-items:start}
+  :root:not(#_) #tab-panel-overview > *{grid-column:1 / -1;min-width:0}
+  :root:not(#_) #tab-panel-overview > .ov-flow{grid-column:1;margin-bottom:0!important;align-self:stretch}
+  :root:not(#_) #tab-panel-overview > .ov-flow + .ov-kpis{grid-column:2;grid-template-columns:1fr!important;gap:8px!important;margin:0!important;align-self:stretch}
+  :root:not(#_) #tab-panel-overview > .ov-kpis .ov-kpi{padding:10px 14px!important;min-height:0!important}
+  :root:not(#_) #tab-panel-overview > .ov-kpis .ov-kpi-num{font-size:22px!important}
+  :root:not(#_) #tab-panel-overview > .ov-kpis .ov-kpi-ico{width:30px!important;height:30px!important}
+  :root:not(#_) #tab-panel-overview > .ov-kpis + *{margin-top:16px}
+  :root:not(#_) #tab-panel-overview > .ov-flow .flow-row{flex-wrap:nowrap!important}
+  :root:not(#_) #tab-panel-overview > .ov-flow .flow-node{min-width:0!important;flex:1 1 0!important;padding:12px 10px!important}
+  :root:not(#_) #tab-panel-overview > .ov-flow .flow-arrow{flex:0 0 22px!important}
+}
+@media (min-width:1181px){:root:not(#_) #tab-panel-overview > .ov-flow{display:flex;flex-direction:column;justify-content:center}:root:not(#_) #tab-panel-overview > .insight-line{margin-bottom:12px!important}}
+
+/* ================= Free tools: checklist family (E-E-A-T, GBP) ================= */
+/* A working list on the left and the score pinned beside it, so ticking an
+   item and seeing the score move happen in the same view. */
+@media (min-width:1100px){
+  :root:not(#_) .ft-grid[data-layout="checklist"]{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important;align-items:start}
+}
+:root:not(#_) .ft-grid[data-layout="checklist"] > .ft-form .ft-skip{display:flex!important;align-items:flex-start;gap:10px;margin:0!important;padding:10px 12px!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:none!important;font-size:14px;line-height:1.4;cursor:pointer}
+:root:not(#_) .ft-grid[data-layout="checklist"] > .ft-form .ft-skip:hover{background:var(--surface-2)!important}
+:root:not(#_) .ft-grid[data-layout="checklist"] > .ft-form .ft-skip:has(input:checked){color:var(--ink-soft)}
+:root:not(#_) .ft-grid[data-layout="checklist"] > .ft-form .ft-skip input{margin:2px 0 0!important;flex:none;width:17px;height:17px;accent-color:var(--pass)}
+.ck2-group{margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--card)}
+.ck2-group legend{float:left;width:100%;padding:10px 12px;margin:0;font:700 12px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);background:var(--surface-2)}
+.ck2-group legend + .ft-skip{clear:both}
+:root:not(#_) .ck2-group .ft-skip:first-of-type{border-top:0!important}
+
+/* ================= Free tools: calculators ================= */
+/* SEO ROI Calculator has no paste box: assumptions become a narrow pinned
+   panel and the projection gets the main column, like a spreadsheet model. */
+@media (min-width:1100px){
+  :root:not(#_) .ft-grid[data-layout="calculator"]:not(:has(textarea)){grid-template-columns:minmax(280px,340px) minmax(0,1fr)!important;align-items:start}
+  :root:not(#_) .ft-grid[data-layout="calculator"]:not(:has(textarea)) > .ft-form{position:sticky;top:84px}
+  :root:not(#_) .ft-grid[data-layout="calculator"]:not(:has(textarea)) > .ft-form :is(.ft-row,.ft-fields,.ft-cols,.grid-2,.grid-3){display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+}
+@media (min-width:1100px){:root:not(#_) .ft-grid[data-layout="calculator"]:not(:has(textarea)) > .ft-form > .category-head{flex-wrap:wrap!important;row-gap:8px}:root:not(#_) .ft-grid[data-layout="calculator"]:not(:has(textarea)) > .ft-form > .category-head h3{flex:1 0 100%;white-space:nowrap}}
+
+/* ================= Free tools hub ================= */
+/* The solid blue gradient banner becomes a plain summary strip: copy on the
+   left, three honest counts on the right separated by hairlines. */
+:root:not(#_) .dash-main .fh-hero{background:var(--card)!important;background-image:none!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:var(--r-xl)!important;padding:22px 26px!important}
+:root:not(#_) .fh-hero::before,:root:not(#_) .fh-hero::after{display:none!important}
+:root:not(#_) .fh-hero .fh-kicker{background:var(--surface-2)!important;color:var(--ink-soft)!important;border:0!important}
+:root:not(#_) .fh-hero h2{color:var(--ink)!important}
+:root:not(#_) .fh-hero p{color:var(--ink-soft)!important;max-width:60ch}
+:root:not(#_) .fh-hero .fh-stats{gap:0!important}
+:root:not(#_) .fh-hero .fh-stats li{background:none!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;padding:4px 22px!important;box-shadow:none!important;min-width:0}
+:root:not(#_) .fh-hero .fh-stats b{color:var(--ink)!important}
+:root:not(#_) .fh-hero .fh-stats span{color:var(--ink-soft)!important;max-width:12ch;display:block}
+:root:not(#_) .fh-hero .fh-stats li:last-child b{color:var(--accent-ink,var(--accent))!important}
+@media (max-width:760px){:root:not(#_) .fh-hero .fh-stats li:first-child{border-left:0!important;padding-left:0!important}}
+
+/* ===== R276b · Agency: client roster (one row per client, scannable) ===== */
+@media (min-width:900px){
+  :root:not(#_) #ag-clist{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);overflow:hidden}
+  :root:not(#_) #ag-clist .ag-client{grid-template-columns:36px minmax(0,1fr) 220px 96px;grid-template-rows:auto;border:0;border-radius:0;box-shadow:none;padding:12px 18px;border-top:1px solid var(--line)}
+  :root:not(#_) #ag-clist .ag-client:first-child{border-top:0}
+  :root:not(#_) #ag-clist .ag-client:hover{background:var(--surface-2);box-shadow:none}
+  :root:not(#_) #ag-clist .ag-client>img,:root:not(#_) #ag-clist .ag-client>.ag-mono{grid-row:auto}
+  :root:not(#_) #ag-clist .ag-ct{grid-column:3;grid-row:1;font-size:13px}
+  :root:not(#_) #ag-clist .ag-cs{grid-column:4;grid-row:1;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px}
+}
+
+/* ===== R276b · Agency: activity log as a day-grouped timeline ===== */
+:root:not(#_) .ag-sec .category-head:has(#ag-log-n){gap:12px}
+:root:not(#_) .ag-sec #ag-log-n{margin-left:auto}
+.ag-log{display:flex;flex-direction:column;gap:18px;margin-top:8px}
+/* One table per day: a log is tabular data (time, event), drawn as a timeline. */
+:root:not(#_) table.ag-tl{width:100%;border-collapse:collapse;display:table}
+:root:not(#_) table.ag-tl caption{caption-side:top;text-align:left;margin:0 0 4px;padding:6px 0;font:700 12px var(--font-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);border-bottom:1px solid var(--line)}
+:root:not(#_) table.ag-tl caption span{font-weight:600;background:var(--surface-2);border-radius:999px;padding:0 7px;margin-left:6px;letter-spacing:0}
+:root:not(#_) table.ag-tl thead th{font-size:0;line-height:0;height:0;padding:0;border:0;overflow:hidden}
+:root:not(#_) table.ag-tl tr,:root:not(#_) table.ag-tl td{display:table-row;border:0;background:none}
+:root:not(#_) table.ag-tl td{display:table-cell;padding:7px 0;vertical-align:top;font-size:14px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+:root:not(#_) table.ag-tl td.ag-ev-w{width:78px;white-space:nowrap;position:relative}
+:root:not(#_) table.ag-tl td.ag-ev-w::after{content:"";position:absolute;left:61px;top:21px;bottom:-9px;width:1px;background:var(--line)}
+:root:not(#_) table.ag-tl tr:last-child td.ag-ev-w::after{display:none}
+:root:not(#_) table.ag-tl td::before{content:none!important}
+.ag-ev time{display:inline-block;width:48px;font:600 12px var(--font-body);color:var(--ink-soft);font-variant-numeric:tabular-nums;padding-top:2px}
+.ag-ev-dot{position:absolute;left:57px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--line);box-shadow:0 0 0 3px var(--card);z-index:1}
+.ag-ev td b{font-weight:600}
+.ag-ev td small{color:var(--ink-soft)}
+.ag-ev-t{font-weight:600}
+/* Dots say "event type" without status colours: people and org changes filled, content changes hollow. */
+.ag-ev--org .ag-ev-dot,.ag-ev--member .ag-ev-dot{background:var(--accent)}
+.ag-ev--workspace .ag-ev-dot,.ag-ev--report .ag-ev-dot,.ag-ev--task .ag-ev-dot{background:var(--card);border:2px solid var(--accent);width:10px;height:10px;box-sizing:border-box}
+@media (max-width:480px){:root:not(#_) table.ag-tl td{font-size:13px}:root:not(#_) table.ag-tl td.ag-ev-w{width:66px}.ag-ev time{width:40px}.ag-ev-dot{left:48px}:root:not(#_) table.ag-tl td.ag-ev-w::after{left:52px}}
+:root:not(#_) #ag-clist .ag-cs small{white-space:nowrap}
+:root:not(#_) .ag-tabs{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+@media (min-width:600px){:root:not(#_) .ag-tabs{-webkit-mask-image:none;mask-image:none}}
+
+/* ===== R276b · Compare: in-page picker instead of a dead end ===== */
+.cmp-pick{margin:18px 0 8px;max-width:960px}
+.cmp-pick-form{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr) auto;gap:10px 12px;align-items:end;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+.cmp-pick-form .field{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0}
+.cmp-pick-form label{font:600 12px var(--font-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.cmp-pick-form select{width:100%;min-width:0}
+.cmp-pick-arrow{display:flex;align-items:center;justify-content:center;height:42px}
+.cmp-pick-arrow svg{width:20px;height:20px;fill:none;stroke:var(--ink-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cmp-pick-form .submit-btn{height:42px;padding:0 22px}
+.cmp-pick-msg{grid-column:1/-1;margin:0;font-size:13px;color:var(--fail-ink)}
+.cmp-pick-msg:empty{display:none}
+.cmp-pick-note{margin:10px 2px 0;font-size:13px;color:var(--ink-soft);max-width:70ch}
+.cmp-pick-empty,.inv-missing{max-width:560px;padding:28px;border:1px dashed var(--line);border-radius:var(--r-lg);background:var(--card)}
+.cmp-pick-empty h2,.inv-missing h2{font:700 18px var(--font-display);margin:0 0 6px;color:var(--ink)}
+.cmp-pick-empty p,.inv-missing p{margin:0 0 16px;color:var(--ink-soft);font-size:14px;line-height:1.5}
+.inv-missing{margin:8px 0}
+.inv-missing svg{width:32px;height:32px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;margin-bottom:10px}
+@media (max-width:700px){.cmp-pick-form{grid-template-columns:1fr}.cmp-pick-arrow{display:none}.cmp-pick-form .submit-btn{width:100%}}
+:root:not(#_) #inv-print[hidden],:root:not(#_) #inv-pdf[hidden]{display:none!important}
+.inv-missing .submit-btn,.cmp-pick-empty .submit-btn{display:inline-flex;width:auto;padding:0 20px;min-height:40px;align-items:center}
+
+/* ===== R276b · Live data: per-source empty state ===== */
+.ld-empty{padding:22px 24px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+.ld-empty h2{margin:0 0 4px;font:700 17px var(--font-display);color:var(--ink)}
+.ld-empty>p{margin:0 0 14px;color:var(--ink-soft);font-size:14px}
+.ld-src{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ld-src li{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.ld-src-n{display:flex;flex-direction:column}
+.ld-src-n b{font-weight:600;font-size:14px;color:var(--ink)}
+.ld-src-n small{font-size:12px;color:var(--ink-soft)}
+.ld-src-r{font-size:13px;color:var(--ink-soft)}
+.ld-empty-f{margin:16px 0 0;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:13px;color:var(--ink-soft)}
+.ld-empty-f .submit-btn{display:inline-flex;width:auto;min-height:38px;padding:0 18px;align-items:center}
+@media (max-width:600px){.ld-src li{grid-template-columns:1fr}}
+
+/* ===== R276b · Gauge + tiles rows on phones: gauge on its own line, tiles use the full width ===== */
+@media (max-width:560px){
+  :root:not(#_) .gauge-tiles-row{grid-template-columns:1fr!important;justify-items:stretch}
+  :root:not(#_) .gauge-tiles-row>:first-child{justify-self:start}
+  :root:not(#_) .gauge-tiles-row>div[id]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
+/* ===== R276b · Apps: a compact directory, not 100 identical cards =====
+   Each section is a dense two/three-column list of name + one-line purpose.
+   The per-card tag repeated the section heading and every card shared one icon,
+   so both are dropped here; the whole row stays the link. */
+:root:not(#_) .ap-sec{margin:0 0 26px}
+:root:not(#_) .ap-sec .ap-h{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line);font:700 15px var(--font-display)}
+:root:not(#_) .ap-sec .ft-hub{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))!important;gap:0 28px!important}
+:root:not(#_) .ap-sec .ft-tool{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:1px 10px;padding:9px 10px!important;margin:0 -10px;min-height:0!important;border:0!important;border-radius:var(--r-md)!important;background:transparent!important;box-shadow:none!important;transform:none!important}
+:root:not(#_) .ap-sec .ft-tool:hover{background:var(--surface-2)!important}
+:root:not(#_) .ap-sec .ft-tool:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+:root:not(#_) .ap-sec .ft-tool .ft-ico,:root:not(#_) .ap-sec .ft-tool .ft-tag{display:none!important}
+:root:not(#_) .ap-sec .ft-tool strong{grid-column:1;grid-row:1;margin:0!important;font:600 14px var(--font-body)!important;color:var(--ink)}
+:root:not(#_) .ap-sec .ft-tool>span:not(.ft-ico):not(.ft-tag){grid-column:1;grid-row:2;margin:0!important;font-size:12.5px!important;line-height:1.4;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+:root:not(#_) .ap-sec .ft-tool em{grid-column:2;grid-row:1/3;align-self:center;margin:0!important;font-size:0!important;width:16px;height:16px;opacity:0;background:currentColor;color:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+:root:not(#_) .ap-sec .ft-tool:hover em,:root:not(#_) .ap-sec .ft-tool:focus-visible em{opacity:1}
+@media (prefers-reduced-motion:no-preference){:root:not(#_) .ap-sec .ft-tool{transition:background-color var(--m-hover,.15s) ease}:root:not(#_) .ap-sec .ft-tool em{transition:opacity var(--m-hover,.15s) ease}}
+@media (hover:none){:root:not(#_) .ap-sec .ft-tool em{opacity:.6}}
+
+/* ===== R276b · Check lists with no status icon (one <span> per row) =====
+   The row grid reserves a 20px icon column; rows that only carry text put that text
+   in the 20px column and the words overlapped (Citation Tracker "Do these first",
+   Pitch Builder subject lines). Draw a status dot instead and give the text the full row. */
+:root:not(#_) .ft-checks li:has(> span:only-child)::before{content:"";width:8px;height:8px;border-radius:50%;margin:6px auto 0;background:var(--ink-soft)}
+:root:not(#_) .ft-checks li.is-bad:has(> span:only-child)::before{background:var(--fail)}
+:root:not(#_) .ft-checks li.is-warn:has(> span:only-child)::before{background:var(--amber)}
+:root:not(#_) .ft-checks li.is-ok:has(> span:only-child)::before{background:var(--pass)}
+:root:not(#_) .ft-checks li > span:only-child{display:block;width:auto;height:auto;border-radius:0;place-items:initial;font-size:inherit;font-weight:inherit;margin:0;background:none;color:inherit;min-width:0}
+
+/* ===== R276b · Destructive confirm button is red in both themes =====
+   A light-theme primary-button rule (:root:not([data-theme=dark]) :is(...)) out-ranked
+   .confirm-btn-ok.is-danger, so "Remove"/"Delete" showed as the blue primary in light mode only. */
+:root:not(#_) .confirm-btn-ok.is-danger{background:var(--fail-ink)!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:none!important}
+:root:not(#_)[data-theme="dark"] .confirm-btn-ok.is-danger{background:#DC2626!important}
+:root:not(#_) .confirm-btn-ok.is-danger:hover{filter:brightness(1.08)}
+
+/* ===== R276b · Notifications panel stays on screen on phones ===== */
+@media (max-width:600px){
+  :root:not(#_) .nt-pop{position:fixed;top:64px;left:12px;right:12px;width:auto;max-height:min(70vh,480px)}
+}
+
+/* ===== R276b · Keyword leaderboard rows on phones =====
+   Rank, keyword and four stat chips were forced onto one 312px line, so the chips
+   slid over the keyword and the last one ran off the card. Below 560px the keyword
+   takes the first line and the four stats share the second. */
+@media (max-width:560px){
+  :root:not(#_) .leaderboard-row{flex-wrap:wrap!important;row-gap:10px}
+  :root:not(#_) .leaderboard-row .leaderboard-main{flex:1 1 0;min-width:0}
+  :root:not(#_) .leaderboard-row .leaderboard-keyword{white-space:normal;overflow-wrap:anywhere}
+  :root:not(#_) .leaderboard-row .leaderboard-stats{flex:1 1 100%;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0!important}
+  :root:not(#_) .leaderboard-row .leaderboard-stat{min-width:0;width:auto!important;padding:6px 4px!important;text-align:center}
+}
+/* Status pills never wrap mid-label inside stacked table cells on phones */
+:root:not(#_) .np td .tp{white-space:nowrap}
+/* Rank badges were white text on nothing in light mode: an earlier rule removed their
+   gradient (background-image:none) and left no background colour. Solid accent instead. */
+:root:not(#_) .leaderboard-rank-badge{background-color:var(--accent)!important;color:var(--on-accent,#fff)!important}
+
+/* Apps directory: rows that search filters out must stay hidden (display:grid above out-ranked [hidden]). */
+:root:not(#_) .ap-sec .ft-tool[hidden],:root:not(#_) .ap-sec[hidden]{display:none!important}
+
+/* R277 — SEO Writing Assistant review: measured counts rail + three editor's notes. */
+.sw-review{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:18px}
+.sw-stats{border:1px solid var(--line);border-radius:var(--r-md);padding:16px;display:grid;gap:12px;background:var(--surface-2)}
+.sw-stats h3,.sw-sugg h3{margin:0;font:700 12px var(--font-body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft)}
+.sw-stats div{display:flex;align-items:baseline;gap:8px}.sw-stats b{font:700 24px/1 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums;min-width:44px}
+.sw-stats span{font-size:13px;color:var(--ink-soft);overflow-wrap:anywhere}.sw-stats small{font-size:12px;color:var(--ink-soft);line-height:1.4}
+.sw-src{font-size:12px;color:var(--ink-soft);margin:0 0 12px}
+.sw-note-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sw-note{border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;background:var(--card);min-width:0}
+.sw-note-ico{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);margin-bottom:8px}
+.sw-note-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sw-note h3{margin:0 0 4px;font:600 14px var(--font-body);color:var(--ink)}.sw-note p{margin:0;font-size:14px;line-height:1.5;color:var(--ink)}
+.sw-sugg{margin-top:14px}.sw-sugg ul{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
+@media (max-width:900px){.sw-review{grid-template-columns:1fr}.sw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sw-stats h3,.sw-stats small{grid-column:1/-1}.sw-note-row{grid-template-columns:1fr}}
+
+/* R277 — Agency team: invite is one compact row (email · role · create), help and workspace picks beneath. */
+@media (min-width:900px){
+  :root:not(#_) #ag-inv{display:grid;grid-template-columns:minmax(0,1fr) 200px auto;gap:6px 12px;align-items:end}
+  :root:not(#_) #ag-inv > .ag-actions{grid-column:3;grid-row:1;margin:0}
+  :root:not(#_) #ag-inv > .ag-actions .submit-btn{width:auto;white-space:nowrap;padding-inline:18px;min-height:44px}
+  :root:not(#_) #ag-inv > .ag-span:not(.ag-actions){grid-column:1 / -1}
+  :root:not(#_) #ag-inv > .field{margin:0}
+}
+
+/* R277 — 901–1100px: with the rail and tool panel open, content is ~620px wide, too narrow for the
+   side-by-side free-tool layouts (Meta Tag Generator's tags column was ~200px). Stack them instead. */
+@media (min-width:901px) and (max-width:1100px){
+  :root:not(#_) .ft-grid:is([data-layout="studio"],[data-layout="builder"],[data-layout="workbench"]){grid-template-columns:minmax(0,1fr)!important}
+  :root:not(#_) .ft-grid:is([data-layout="studio"],[data-layout="builder"],[data-layout="workbench"]) > :is(.ft-form,.ft-out){position:static!important;max-height:none!important;overflow:visible!important}
+  :root:not(#_) .ft-grid:is([data-layout="analyzer"],[data-layout="calculator"]) > .ft-form:has(.field textarea){grid-template-columns:minmax(0,1fr) minmax(200px,240px)!important}
+}
+/* Position Tracking: five rank tiles stay on one row down to ~560px instead of leaving "Total tracked" alone on a second row. */
+@media (min-width:561px){:root:not(#_) .gauge-tiles-row :is(.stat-grid,div:has(> .metric-card:nth-child(5))){grid-template-columns:repeat(auto-fit,minmax(80px,1fr))!important}}
+/* R277 — ≤800px the research-tool search forms stack (flex-direction:column), but their fields kept a
+   220px flex-basis, which became 220px of empty HEIGHT each, and align-items:flex-end pushed them right.
+   Same defect R275 fixed for the home promo form; fixed here for every stacked .report-form. */
+@media (max-width:800px){
+  :root:not(#_) .report-form{align-items:stretch!important}
+  :root:not(#_) .report-form > .field{flex:0 0 auto!important;width:100%}
+  :root:not(#_) .report-form > :is(.submit-btn,button[type=submit]){align-self:stretch!important;width:100%!important}
+}
+/* 641–800px (tablet portrait) there is room for the fields side by side, so the hero search form stays a wrapping row. */
+@media (min-width:641px) and (max-width:800px){
+  :root:not(#_) .dash-main .ws-hero > form.report-form{flex-direction:row!important;align-items:flex-end!important}
+  :root:not(#_) .dash-main .ws-hero > form.report-form > .field{flex:1 1 220px!important;width:auto}
+  :root:not(#_) .dash-main .ws-hero > form.report-form > .submit-btn{width:auto!important;align-self:flex-end!important}
+}
+@media (max-width:640px){:root:not(#_) .dash-main .ws-hero > form.report-form > .field{flex:0 0 auto!important}}

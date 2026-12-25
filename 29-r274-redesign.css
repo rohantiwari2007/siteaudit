@@ -1,0 +1,265 @@
+/* Round 274: premium redesign layer. Builds on the R266 tokens (21) and the R273 motion/state layer (28);
+   no second token system. Sections are labelled by page or component. */
+
+/* ---------------------------------------------------------------
+   1. Save-state buttons (profile first; any form can opt in with data-save-state)
+   pristine: neutral and disabled, never green. dirty: primary. saving: spinner.
+   saved: success styling only after the server confirmed. error: retry enabled.
+   --------------------------------------------------------------- */
+form[data-save-state] .submit-btn{transition:background-color var(--m-hover) var(--ease-std),color var(--m-hover) var(--ease-std),border-color var(--m-hover) var(--ease-std),box-shadow var(--m-hover) var(--ease-std)}
+:root:not(#_) form[data-save-state="pristine"] .submit-btn:disabled{ /* the id-weight beats the R266 primary-button rules, including the light-theme white text */
+  background:var(--surface-2)!important;background-image:none!important;color:var(--ink-soft)!important;
+  border:1px solid var(--line)!important;box-shadow:none!important;opacity:1!important;filter:none!important;cursor:default!important;position:static}
+form[data-save-state="pristine"] .submit-btn:disabled::after{content:none!important}
+form[data-save-state="saved"] .submit-btn.is-saved:disabled{
+  background:var(--pass-bg)!important;background-image:none!important;color:var(--pass-ink)!important;
+  border:1px solid color-mix(in srgb,var(--pass) 35%,transparent)!important;box-shadow:none!important;opacity:1!important;filter:none!important;cursor:default!important;position:static}
+form[data-save-state="saved"] .submit-btn.is-saved:disabled::after{content:none!important}
+form[data-save-state="saved"] .submit-btn.is-saved::before{content:"";display:inline-block;width:12px;height:7px;margin:0 8px 3px 0;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)}
+
+/* status line beside the button: a spinner only while something is genuinely running */
+#profile-status.is-visible:not(.is-busy)::before{content:none!important}
+#profile-status{max-width:none;margin-top:0}
+#profile-status.is-note{background:var(--warn-bg)!important;border-color:color-mix(in srgb,var(--amber) 35%,transparent)!important;color:var(--amber-ink)!important}
+#profile-status.is-note::after{content:none}
+#profile-status.is-success{background:var(--pass-bg)!important;border-color:color-mix(in srgb,var(--pass) 30%,transparent)!important}
+#profile-status.is-error{background:var(--fail-bg)!important;border-color:color-mix(in srgb,var(--fail) 30%,transparent)!important;color:var(--fail-ink)!important}
+#profile-status.is-busy{background:var(--surface-2)!important;border-color:var(--line)!important;color:var(--ink-soft)!important}
+
+/* ---------------------------------------------------------------
+   2. Phone tables (Issue C). Tables marked .is-stackable by autoLabelTables() become stacked rows
+   under 640px: the first column leads, every other value keeps its column name, and the actions
+   sit in their own full-width row with 44px touch targets. No sideways scrolling inside the card.
+   Desktop keeps the dense table.
+   --------------------------------------------------------------- */
+@media (max-width:640px){
+  .np-wrap:has(> table.is-stackable){overflow:visible!important;border:0!important;margin-left:0;margin-right:0}
+  table.is-stackable{min-width:0!important;width:100%;border-collapse:separate;border-spacing:0}
+  table.is-stackable thead{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  table.is-stackable,table.is-stackable tbody,table.is-stackable tr,table.is-stackable td{display:block}
+  table.is-stackable tr{padding:14px 2px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:8px}
+  table.is-stackable tr:last-child{border-bottom:0}
+  table.is-stackable tr:hover{background:transparent!important}
+  table.is-stackable td{padding:0!important;border:0!important;white-space:normal!important;text-align:left!important;min-width:0;font-size:14px}
+  table.is-stackable td::before{content:attr(data-label);display:block;margin:0 0 2px;font:600 11px/1.3 var(--font-body);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+  table.is-stackable td:first-child{grid-column:1/-1;font-weight:600}
+  table.is-stackable td:first-child::before{display:none}
+  table.is-stackable td[data-label=""]::before,table.is-stackable td.ag-row-acts::before{display:none}
+  table.is-stackable td a{overflow-wrap:anywhere}
+  table.is-stackable td.ag-row-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;text-align:left!important}
+  table.is-stackable td.ag-row-acts:empty{display:none}
+  table.is-stackable td.ag-row-acts .dx-btn{min-height:44px;flex:1 1 auto;justify-content:center;margin:0!important;border:1px solid var(--line)!important;border-radius:var(--r-md)}
+  table.is-stackable td select{width:100%;min-height:44px}
+  table.is-stackable .ag-switch-t{min-height:44px}
+}
+
+/* ---------------------------------------------------------------
+   3. Free-tool layouts. Each tool page sets data-layout on .ft-grid according to what the tool does
+   (inventory in R274-PROGRESS.md). Same markup and ids; only the composition changes.
+     studio     preview-first tools: narrow controls, wide preview canvas
+     builder    produce an artifact (code, URL, file): form + sticky result dock
+     analyzer   paste or point at something, then read findings: composer band on top, findings below
+     calculator assumptions band on top, projections below
+     workbench  process a list: input rail + wide data area
+     checklist  work through a list of checks: full width
+     document   produce a written document: settings band + paper output
+     live       query live data: query bar + results
+   --------------------------------------------------------------- */
+.ft-grid[data-layout]{gap:20px}
+.ft-grid[data-layout] > .ft-form::before{display:none!important}
+.ft-grid[data-layout] > .ft-form{border-radius:var(--r-lg)!important}
+.ft-grid[data-layout] .ft-form .category-head h3{font-size:15px}
+
+/* eyebrow above each side, so inputs and results read as two distinct jobs */
+.ft-grid[data-layout] > .ft-form > .category-head h3::before,
+.ft-grid[data-layout] > .ft-out > .category-card:first-child > .category-head h3::before{
+  display:block;margin:0 0 3px;font:600 11px/1.2 var(--font-body);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
+.ft-grid[data-layout] > .ft-form > .category-head h3::before{content:"Input"}
+.ft-grid[data-layout] > .ft-out > .category-card:first-child > .category-head h3::before{content:"Result"}
+.ft-grid[data-layout="studio"] > .ft-out > .category-card:first-child > .category-head h3::before{content:"Live preview"}
+.ft-grid[data-layout="calculator"] > .ft-form > .category-head h3::before{content:"Assumptions"}
+.ft-grid[data-layout="calculator"] > .ft-out > .category-card:first-child > .category-head h3::before{content:"Projection"}
+.ft-grid[data-layout="builder"] > .ft-out > .category-card:first-child > .category-head h3::before{content:"Generated"}
+.ft-grid[data-layout="document"] > .ft-form > .category-head h3::before{content:"Brief settings"}
+.ft-grid[data-layout="document"] > .ft-out > .category-card:first-child > .category-head h3::before{content:"Document"}
+
+@media (min-width:901px){
+  /* studio: controls rail + wide canvas */
+  .ft-grid[data-layout="studio"]{grid-template-columns:minmax(300px,380px) minmax(0,1fr)!important}
+  .ft-grid[data-layout="studio"] > .ft-form{position:sticky;top:84px}
+  html .dash-main .ft-grid[data-layout="studio"] > .ft-out > .category-card:first-child{background:var(--surface-2)!important;border-color:var(--line)!important;box-shadow:none!important}
+
+  /* builder: form + sticky result dock */
+  .ft-grid[data-layout="builder"]{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)!important}
+  .ft-grid[data-layout="builder"] > .ft-out{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;border-radius:var(--r-lg);scrollbar-width:thin}
+
+  /* workbench: input rail + wide data */
+  .ft-grid[data-layout="workbench"]{grid-template-columns:minmax(300px,360px) minmax(0,1fr)!important}
+  .ft-grid[data-layout="workbench"] > .ft-form{position:sticky;top:84px}
+}
+
+/* single-column archetypes */
+.ft-grid:is([data-layout="analyzer"],[data-layout="calculator"],[data-layout="checklist"],[data-layout="document"],[data-layout="live"]){grid-template-columns:minmax(0,1fr)!important}
+
+/* analyzer and calculator: the form becomes a composer band; a big text area on the left, options beside it */
+@media (min-width:901px){
+  .ft-grid:is([data-layout="analyzer"],[data-layout="calculator"]) > .ft-form:has(.field textarea){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(240px,320px);column-gap:28px;align-items:start}
+  .ft-grid:is([data-layout="analyzer"],[data-layout="calculator"]) > .ft-form:has(.field textarea) > *{grid-column:2}
+  .ft-grid:is([data-layout="analyzer"],[data-layout="calculator"]) > .ft-form:has(.field textarea) > .category-head{grid-column:1/-1}
+  .ft-grid:is([data-layout="analyzer"],[data-layout="calculator"]) > .ft-form:has(.field textarea) > .category-head + .field:has(textarea){grid-column:1;grid-row:2/span 12}
+  .ft-grid:is([data-layout="analyzer"],[data-layout="calculator"]) > .ft-form:has(.field textarea) > .category-head + .field:has(textarea) textarea{min-height:240px}
+  /* no text area: fields sit side by side, like a query bar */
+  .ft-grid:is([data-layout="analyzer"],[data-layout="calculator"],[data-layout="live"],[data-layout="document"],[data-layout="checklist"]) > .ft-form:not(:has(.field textarea)){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));column-gap:20px;align-items:end}
+  .ft-grid:is([data-layout="analyzer"],[data-layout="calculator"],[data-layout="live"],[data-layout="document"],[data-layout="checklist"]) > .ft-form:not(:has(.field textarea)) > :not(.field){grid-column:1/-1}
+  /* document: settings band, text areas in a row */
+  .ft-grid[data-layout="document"] > .ft-form:has(.field textarea){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));column-gap:20px;align-items:start}
+  .ft-grid[data-layout="document"] > .ft-form:has(.field textarea) > :not(.field){grid-column:1/-1}
+}
+/* calculator: assumptions read as a sunken panel, the projection as the main surface */
+.ft-grid[data-layout="calculator"] > .ft-form{background:var(--surface-2)!important;box-shadow:none!important;border:1px solid var(--line)!important}
+.ft-grid[data-layout="calculator"] > .ft-form :is(input,select,textarea){background-color:var(--card)!important}
+/* document: the output is a page */
+.ft-grid[data-layout="document"] > .ft-out{max-width:920px;width:100%;margin:0 auto}
+.ft-grid[data-layout="document"] > .ft-out > .category-card:first-child{padding:36px 44px!important}
+@media (max-width:700px){.ft-grid[data-layout="document"] > .ft-out > .category-card:first-child{padding:22px 18px!important}}
+/* live: query bar */
+.ft-grid[data-layout="live"] > .ft-form{padding-bottom:6px!important}
+
+/* result empty states: quieter, not a dashed placeholder box everywhere */
+.ft-grid[data-layout] .ft-out .ft-note:only-child,
+.ft-grid[data-layout] .ft-out .category-card > .ft-note:last-child:nth-child(2){border:0!important;background:var(--surface-2);border-radius:var(--r-md);padding:22px 18px!important;color:var(--ink-soft)}
+
+/* eyebrow sits on the heading line, separated */
+.ft-grid[data-layout] .category-head h3::before{margin-right:10px!important}
+
+/* SERP preview: the result sits on a canvas like a real page; mobile gets a phone frame */
+.ft-grid[data-layout="studio"] .serp{box-shadow:var(--sh-sm);border-color:transparent}
+.ft-grid[data-layout="studio"] .serp.is-mobile{border:10px solid #1F2430;border-radius:30px;padding:22px 16px 26px;max-width:380px}
+:root[data-theme="dark"] .ft-grid[data-layout="studio"] .serp.is-mobile{border-color:#3C4250}
+@media (prefers-reduced-motion:no-preference){.ft-grid[data-layout="studio"] .serp{transition:max-width var(--m-layout) var(--ease-std),border-width var(--m-layout) var(--ease-std),border-radius var(--m-layout) var(--ease-std)}}
+
+/* ============================================================
+   4. Subscription: plan panel + billing aside, allowance ledger
+   ============================================================ */
+.sb-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:20px;align-items:start;margin:4px 0 8px}
+.sb-plan{position:relative;padding:26px 28px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--sh-1)}
+.sb-plan::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.sb-plan-head{display:flex;align-items:center;gap:10px}
+.sb-eyebrow{font:600 11px/1 var(--font-body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft)}
+.sb-plan h2{margin:10px 0 6px;font:750 32px/1.1 var(--font-display);letter-spacing:-.02em;color:var(--ink)}
+.sb-plan #usage-text{margin:0 0 14px;color:var(--ink-soft);font-size:14px}
+.sb-plan .sub-meter{max-width:none;height:8px;margin:0 0 18px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.sb-plan .sub-meter span{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+.sb-plan .sub-meter.is-high span{background:var(--fail)}
+.sb-facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 20px;padding:14px 0 0;border-top:1px solid var(--line)}
+.sb-facts div{min-width:110px}
+.sb-facts dt{font:600 11px/1.2 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 4px}
+.sb-facts dd{margin:0;font:650 14px/1.3 var(--font-body);color:var(--ink)}
+.sb-plan-act{display:flex;flex-wrap:wrap;gap:10px}
+.sb-side{display:grid;gap:14px;min-width:0}
+.sb-side #sub-notice:empty{display:none}
+.sb-side .sub-notice{margin:0}
+.sb-card{padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+.sb-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px}
+.sb-card-head h3{margin:0;font:700 15px/1.2 var(--font-display);color:var(--ink)}
+.sb-card-head h3 small{margin-left:6px;font:500 13px var(--font-body);color:var(--ink-soft)}
+.sb-inv{list-style:none;margin:0;padding:0}
+.sb-inv li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sb-inv li:first-child{border-top:0;padding-top:2px}
+.sb-inv a{display:grid;gap:2px;min-width:0;color:inherit;text-decoration:none}
+.sb-inv a:hover .sb-inv-n{color:var(--accent-ink,var(--accent));text-decoration:underline}
+.sb-inv-n{font:650 14px/1.3 var(--font-body);color:var(--ink)}
+.sb-inv-d{font-size:12.5px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-inv-a{font:650 14px var(--font-body);font-variant-numeric:tabular-nums;color:var(--ink)}
+.sb-inv li.sb-inv-empty{display:block;color:var(--ink-soft);font-size:13.5px}
+.sb-inv .skel-line{display:block;height:12px;width:70%;border-radius:6px;background:var(--surface-2)}
+.sb-pay-note{margin:0!important;font-size:13px}
+/* the allowance ledger: one list, not five look-alike cards */
+.dash-main .sb-ledger{display:block!important;margin:0 0 22px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);overflow:hidden}
+.dash-main .sb-ledger > .usage-card.sb-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1.1fr);align-items:center;gap:24px;padding:16px 22px!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;transform:none!important;animation:none!important}
+.dash-main .sb-ledger > .sb-row:first-child{border-top:0!important}
+.sb-row h4{margin:0;font:650 14.5px/1.3 var(--font-body)!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important}
+.sb-row-t p{margin:3px 0 0!important;font-size:12.5px;color:var(--ink-soft)}
+.sb-row-m{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+.sb-row .u-num{margin:0!important;font:700 18px/1 var(--font-display)!important;font-variant-numeric:tabular-nums;min-width:86px}
+.sb-row .u-num small{font:500 12.5px var(--font-body);color:var(--ink-soft)}
+.sb-row .u-bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.sb-row .u-bar span{display:block;height:100%;border-radius:inherit;background:var(--accent);width:0;transition:width var(--m-layout,.4s) var(--ease-std,ease)}
+.sb-row.is-high .u-bar span{background:var(--amber)}
+.sb-row.is-full .u-bar span{background:var(--fail)}
+.sb-left{font-size:12.5px;color:var(--ink-soft);white-space:nowrap;min-width:64px;text-align:right}
+.sb-row.is-high .sb-left{color:var(--amber-ink)}.sb-row.is-full .sb-left{color:var(--fail-ink);font-weight:600}
+.dash-main.sub-page .sub-sites{margin:0 0 8px;padding:18px 20px;border-radius:var(--r-lg)}
+@media (max-width:1100px){.sb-top{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .sb-plan{padding:20px 18px}.sb-plan h2{font-size:26px}
+  .dash-main .sb-ledger > .usage-card.sb-row{grid-template-columns:1fr;gap:10px;padding:14px 16px!important}
+  .sb-inv li{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.sb-inv li .ft-pill{grid-column:2;justify-self:end}
+  .sb-plan-act > *{flex:1 1 100%;justify-content:center;min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){.sb-row .u-bar span{transition:none}}
+
+/* ============================================================
+   5. Profile: identity header, completeness, section nav state
+   ============================================================ */
+.pf-id{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(240px,300px);align-items:center;gap:22px 28px;padding:24px 26px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--sh-1);scroll-margin-top:90px}
+.dash-main .pf-id .avatar-upload{display:flex;flex-direction:column;align-items:center;gap:8px;margin:0;padding:0;border:0;background:none}
+.dash-main .pf-id .avatar-upload-circle .user-avatar{width:84px;height:84px;font-size:32px}
+.pf-id .avatar-upload-actions{display:block}
+.pf-id .avatar-upload-links{display:flex;gap:12px;justify-content:center}
+.pf-id .avatar-upload-links button{font-size:13px;min-height:32px}
+.pf-id-text{min-width:0}
+.pf-id-text h2{margin:0 0 4px;font:750 24px/1.2 var(--font-display);letter-spacing:-.015em;color:var(--ink);overflow-wrap:anywhere}
+#pf-id-meta{margin:0;color:var(--ink-soft);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.pf-id-hint{margin:8px 0 0!important;font-size:12.5px;color:var(--ink-faint)}
+.pf-id-done{padding:14px 16px;border-radius:var(--r-md);background:var(--surface-2)}
+.pf-id-done-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;font:600 12px/1.2 var(--font-body);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+.pf-id-done-h .status-pill{text-transform:none;letter-spacing:0}
+.pf-id .strength{margin:0}
+.pf-id .strength-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 10px}
+.pf-id .strength-bar span{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width var(--m-layout,.4s) var(--ease-std,ease)}
+.pf-id .strength.is-done .strength-bar span{background:var(--pass)}
+.pf-id .strength-list{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.pf-id .strength-list li{padding:4px 10px;border:1px dashed var(--line-strong);border-radius:99px;font-size:12px;color:var(--ink-soft);background:var(--card)}
+.pf-id .strength.is-done .strength-list{display:none}
+@media (max-width:1180px){.pf-id{grid-template-columns:auto minmax(0,1fr)}.pf-id-done{grid-column:1/-1}}
+@media (max-width:560px){.pf-id{grid-template-columns:1fr;justify-items:center;text-align:center;padding:20px 16px}.pf-id-text{text-align:center}.pf-id-done{justify-self:stretch;text-align:left}}
+/* nav: each section's state at a glance */
+.pf-nav a{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+.pf-nav-b{flex:none;padding:2px 7px;border-radius:99px;background:var(--surface-2);color:var(--ink-soft);font:600 11px/1.3 var(--font-body);white-space:nowrap;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.pf-nav a.is-active .pf-nav-b{background:var(--card)}
+.pf-nav a.is-dirty::after{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px var(--warn-bg)}
+.pf-card{scroll-margin-top:90px}
+
+/* ============================================================
+   6. AI search pages: Prompt Explorer + Citation Gap Finder
+   (the tracker keeps its stepped setup; these two get compact, purpose-fit controls)
+   ============================================================ */
+/* platform / filter choices read as one row of chips, not a grid of wide pills */
+.aiv-form .aiv-plats:has(> .ft-skip){display:flex!important;flex-wrap:wrap;gap:8px;grid-template-columns:none!important}
+.aiv-form .aiv-plats:has(> .ft-skip) > .ft-skip{flex:0 0 auto;width:auto!important;min-height:40px;padding:8px 14px!important;border-radius:99px!important}
+/* citation gaps: the site picker and the filter sit on one toolbar line */
+.aiv-form:has(#cg-site) .aiv-cols{display:flex!important;flex-wrap:wrap;align-items:flex-end;gap:12px 28px}
+.aiv-form:has(#cg-site) .aiv-cols > div{flex:0 1 auto;min-width:0}
+.aiv-form:has(#cg-site) .aiv-cols .field{margin:0}
+#cg-site{min-width:260px;max-width:100%}
+@media (max-width:560px){#cg-site{min-width:0;width:100%}.aiv-form:has(#cg-site) .aiv-cols > div{flex:1 1 100%}}
+/* the results table: the opportunity column leads, the advice column reads as prose */
+#cg-out table.np td:nth-child(4){font-weight:700;color:var(--ink)}
+#cg-out table.np td:last-child{color:var(--ink-soft);min-width:260px}
+#cg-out table.np tbody tr{transition:background-color var(--m-hover,.15s) var(--ease-std,ease)}
+#cg-out table.np tbody tr:hover{background:var(--surface-2)}
+#cg-out table.np td:nth-child(2){min-width:116px;word-break:normal;overflow-wrap:normal;hyphens:manual}
+@media (max-width:640px){#cg-out table.np td:last-child{grid-column:1/-1;min-width:0}}
+@media (max-width:640px){
+  #cg-out table.is-stackable td{display:block!important;text-align:left!important;width:auto!important}
+  #cg-out table.is-stackable td .aiv-dom{display:block;margin-top:2px}
+}
+/* citation table at tablet widths: words break between words, never inside "ChatGPT" */
+#cg-out table.np td{word-break:normal;overflow-wrap:normal}
+#cg-out table.np td:nth-child(5){min-width:128px}
+/* the identity header lines up with the profile cards below it (same rules as .pf-card) */
+.dash-main .pf-main>.pf-id{width:100%!important;max-width:none!important;box-sizing:border-box;animation:none!important;scale:1!important;opacity:1!important;margin:0!important}
+/* single-column layouts: the form scrolls away with the page. A sticky form here sat on top of the
+   report below it and swallowed clicks on its export menu (found by exp1 on Link Extractor). */
+.dash-main .ft-grid:is([data-layout="analyzer"],[data-layout="calculator"],[data-layout="checklist"],[data-layout="document"],[data-layout="live"]) > .ft-form{position:static!important;top:auto!important;max-height:none!important}
