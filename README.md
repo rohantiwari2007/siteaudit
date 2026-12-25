@@ -1,51 +1,24 @@
-# Stylesheet source
-
-`frontend/css/styles.css` is built from these files (joined in filename order) by `python3 tools-src/gen_css.py`.
-Edit a file here, rebuild, and upload `frontend/css/styles.css`. Later files override earlier ones.
-
-| File | What's in it |
-|---|---|
-| 00-tokens-base | Colour/space tokens, resets, buttons, forms |
-| 01-dark-theme | Dark mode overrides |
-| 02-auth-pages | Sign-in / create-account layout and card |
-| 03-app-shell-nav | Sidebar, icon rail, section panel |
-| 04-header-and-reports-list | Top header, reports list rows, skeletons |
-| 05-metrics-leaderboard | Metric cards, overview card, ranked rows |
-| 06-report-gauge-tabs-skeleton | Score gauge, report tabs, loading skeleton, tables |
-| 07-profile-print | Profile photo, print styles |
-| 08-ai-chat | AI chat page |
-| 09-toast-dialog-details | Toasts, confirm dialog, expandable details |
-| 10-content-inventory | Per-page content cards |
-| 11-brand-refresh-r161-165 | Brand mark, nav colours, contrast fixes |
-| 12-r166-183-report-and-tools | Report header, action plan, tool pages |
-| 13-r184-211-report-visuals-free-tools | Report visuals, free tools |
-| 14-r212-228-dashboard-look | Dashboard look, per-tab layouts, phone fixes |
-| 15-r229-241-tool-pages | Newer tool pages |
-| 16-r242-245-pricing-ai-visibility | Pricing, AI Visibility Tracker |
-| 17-r246-250-auth-usage-billing | New sign-in, usage and limits, billing, invoices |
-| 18-r255-checklist-and-report-detail | Checklist page, report detail additions |
-| 19-r261-ui-polish-websites | UI polish, Websites page |
-| 20-r265-attached-shell-subscription-profile | Attached sidebar, Subscription, Profile |
-| 21-r266-design-system | **The design system**: all tokens (colour, type, spacing, radii, shadows, control heights, motion, breakpoints), shell (sidebar, header, page widths, tablet/phone layouts) and every shared component. Start here for any look change. |
-| 22-r267-premium | **Premium product layer** on top of file 21: research workspace hero, pre-results explainer, KPI strips (`.px-kpis`), panels (`.px-panel`), interactive table (`.px-table`, built by `js/premium-ui.js`), data cells, Reports dashboard grid, the AI Visibility workflow, ranked bars (`.px-rbars`), comparison matrix (`.px-cmp`), keyword groups (`.px-groups`), health checks (`.px-checks`) and the tool loading/error notice (section 11). |
-| 23-r268-diagnostics | **Diagnostic reports** for every free tool (`js/diag-report.js`): severity colours, KPI strip, distribution, summary, filters, finding cards, evidence table, code panes, limits, action plan, exports, print and phone rules. Also the Link Extractor table tools. |
-| 24-r268-semantic-icons | Semantic icon tones for the rail and sidebar (`data-tone` set by `tool-skin.js`): indigo core, purple AI, teal analytics, green success. |
-| 25-r269-reports | **Report layer**: SVG charts and tooltip (`js/viz.js`), KPI cards, score ring, report header (`.rh`), score breakdown (`.hs`), run comparison (`.cmp`), in-report nav (`.rnav`), fix status and code highlighting, research action bar (`.rr-*`, `js/research-report.js`). |
-| 26-r270-site-audit | **Round 270**: sidebar search focus ring, chat input focus, Site Audit Findings tab (`.sa-fx`) and scan comparison (`.sa-cmp`). |
-| 27-r271-agency | **Round 271**: Clients & team (`agency.html`, `.ag-*`), client workspace and client portal (`workspace.html`, `.ws-*`), invitations (`join.html`) and the header notification bell (`.nt-*`, `js/notify.js`). |
-
-`admin.css` (admin console) and `mfa.css` (two-step dialogs) are separate files in `frontend/css/`.
-
-## Design system (Round 266)
-
-Tokens live at the top of `21-r266-design-system.css` and win over every earlier file. Use them in new CSS instead of raw values:
-
-- Colour: `--accent` (brand indigo `--brand-50…700`), `--bg`, `--card`, `--surface-2/3`, `--ink`, `--ink-soft`, `--ink-faint`, `--line`, `--line-strong`, status `--pass/--amber/--fail` with `-ink` (text) and `-bg` (tint).
-- Type: `--font-body` (Instrument Sans), `--font-display` (Plus Jakarta Sans), sizes `--fs-2xs…3xl` (11–28px), weights `--fw-*`.
-- Space `--sp-1…12` (4px steps), radii `--r-xs…xl`, `--r-pill`; shadows `--sh-xs/sm/md/lg`; focus ring `--ring`.
-- Controls: `--ctl-sm` 32, `--ctl-md` 38 (secondary buttons, header), `--ctl-lg` 44 (inputs, primary buttons).
-- Layout: `--header-h` 64, `--rail-w` 72, `--panel-w` 248 (224 on laptops), `--page-max` 1320, `--page-pad`.
-- Motion: `--dur-fast/--dur/--dur-slow` (120/180/280ms), `--ease`, `--ease-out`. Everything is off under `prefers-reduced-motion`.
-- Breakpoints: phone ≤640, tablet 641–900 (sidebar collapses; `tool-skin.js` uses the same 900px), laptop 901–1279, desktop ≥1280.
-
-Buttons: `.submit-btn` / `.btn-solid` (primary), `.btn-ghost` / `.logout-btn` (secondary). Per-tool hues (`--tool-a`) only tint the tool's header icon; buttons and links always use the brand accent.
+SiteAuditSelf-hosted SEO and AI-search (GEO) audit platform.Scan any site, get a clear breakdown of what's broken and how to fix it, track how AI assistants talk about your brand, and export white-label PDFs for clients.Built by Rohan • MIT License • Node.js & FirebaseWhy I built thisMost SEO tools are expensive SaaS subscriptions that lock up your data and bury simple fixes under messy dashboards. I wanted something I could actually own and host myself—built on a simple static frontend and a Firebase backend using my own API keys.It boils down to three things:Plain-English action plans. A full audit covers technical, on-page, off-page, local, and AI readiness. It scores the site and turns the findings into a prioritized checklist that anyone on a team can understand and act on.SEO now includes AI search. Google isn't the only game in town. You can track whether ChatGPT, Claude, Gemini, and Perplexity mention your brand, who they recommend instead, and where they pull their citations from.Made for real client work. Manage multiple websites per account, schedule weekly re-audits, export CSVs, and generate white-label PDF reports with your own name, brand colors, and logo.What it doesAudits & ReportingFull site audits: Technical, on-page, off-page, local, and AI/GEO checks, plus Core Web Vitals via PageSpeed and optional Google Search Console, GA4, and Business Profile integration.Actionable write-ups: Clear summaries, prioritized fix lists, and step-by-step guides for individual issues.Tracking over time: Compare two reports side-by-side, share public links, run weekly automated re-audits, and view score history.White-label PDFs: Branded reports with a cover page, summary, section breakdowns, and fix list—including branded PDFs for the free tool outputs.AI Search Visibility (GEO)Track visibility, average position, share of voice, sentiment, citations, and competitor mentions across ChatGPT, Claude, Gemini, and Perplexity.Includes a Prompt Explorer (query fan-out), Citation Gap Finder, AI Bot Access & render tester, and llms.txt / robots.txt helpers.SEO Data Tools (Live via DataForSEO)Domain Overview, Organic Rankings, Top Pages, Compare Domains, Keyword Gap, Backlink Gap, Referring Domains, and Backlink Audits.Keyword Overview, Magic Tool, Strategy Builder, Topic Research, SEO Writing Assistant, Ad Research, Traffic Analytics, Position Tracking, local rank grid, and SERP feature tracking.Every table exports to CSV, and tools suggest next steps you can push straight to your checklist.Free Browser Tools (Zero API Cost)Meta tag and schema generators, robots.txt tester, hreflang and redirect generators, heading/image checkers, headline analyzer, keyword list cleaner and grouper, UTM builder, link extractor, and more. (Check TOOLS-LIST.md for the full list).Workflow, Accounts & BillingFix Checklist: Priorities, statuses, due dates, with both list and board views.Websites Dashboard: Card view per site showing score trends, open fixes, and a weekly auto-audit toggle.Auth & Security: Email/password, Google, and magic link sign-in, email verification, and TOTP 2FA.Plans & Payments: Everything is driven from one file (pricing/plans.json) with per-plan limits. Supports Razorpay checkout or manual plan activation.Admin Console: Role-based access, light/dark modes, and a responsive UI.How it worksflowchart LR
+  B[Browser<br/>static HTML + ES modules] -->|Firebase Auth| A[(Auth)]
+  B -->|callable / HTTPS| F[Cloud Functions<br/>Node 22]
+  B <-->|rules-protected reads| D[(Firestore)]
+  F --> D
+  F -->|scan + analyse| C[Claude API]
+  F --> P[PageSpeed API]
+  F --> S[DataForSEO]
+  F --> G[OpenAI / Gemini / Perplexity]
+  F --> O[Google OAuth<br/>Search Console, GA4, Business Profile]
+  F --> R[Razorpay]
+Frontend: Plain static HTML/JS (ES modules). No build step needed—drop it on Netlify, Cloudflare Pages, GitHub Pages, or shared hosting.Backend: Firebase Cloud Functions (v2). All third-party API keys stay inside Firebase Secret Manager and never touch the browser.Security: Firestore rules lock down reads and writes, plan limits are enforced server-side, and the crawler includes an SSRF guard to block requests to private/internal IPs.Repo layoutPathWhat's insidefrontend/The readable web app source (100+ pages, ES modules in frontend/js/)dist/frontend/Minified copy built by build.shfunctions/Cloud Functions (handlers/, lib/, generated plans.js, and admin scripts/)firestore.rules, storage.rulesSecurity rules and firestore.indexes.jsonpricing/plans.json (single source of truth for prices/limits) and ops notescss-src/Stylesheet source files, bundled into frontend/css/styles.csstools-src/Python generators for pages, plans, and CSStests/Unit tests and a Playwright browser harness with stubbed providersGetting startedWhat you'll need: Node.js 22, the Firebase CLI, and a Firebase project on the Blaze plan (required for Cloud Functions). Python 3 is only needed if you run the generators, and esbuild is only needed for the minified build.1. Set up FirebaseCreate a project and enable Authentication (Email/Password, Google, Email link), Firestore, and Storage. (Note: 2FA requires upgrading Auth to Identity Platform).2. Connect the frontendUpdate frontend/js/firebase-config.js with your web app config. After your first backend deploy, paste the functions URL into functionsBaseUrl.3. Add your API keysYou only need to add keys for the features you plan to use:SecretUsed forANTHROPIC_API_KEYReport analysis, AI chat, writing assistantPAGESPEED_API_KEYCore Web Vitals dataDATAFORSEO_LOGIN, DATAFORSEO_PASSWORDRankings, backlinks, SERP & SEO data toolsOPENAI_API_KEY, GEMINI_API_KEY, PERPLEXITY_API_KEYAI Visibility Tracker & Prompt ExplorerGOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRETConnecting Search Console, GA4, and Business ProfileRAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRETOnline checkout (optional)Bashfirebase functions:secrets:set ANTHROPIC_API_KEY
+# repeat for the other keys you want to use
+Quick heads-up: Claude, DataForSEO, and the AI APIs charge per request. Lock down your limits in pricing/plans.json and set up Google Cloud budget alerts before letting users sign up.4. Deploy the backendBashcd functions && npm install && cd ..
+firebase deploy --only functions,firestore:rules,firestore:indexes,storage
+5. Grant yourself admin accessBashexport GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
+node functions/scripts/make-admin.js you@example.com
+6. Host the frontendUpload frontend/ (or dist/frontend/ after running ./build.sh) to any static host, then add your live domain under Firebase Authentication → Authorized domains.Manual plan activation (no Razorpay)If you'd rather handle billing offline, check pricing/OPERATIONS.md or run:Bashnode functions/scripts/activate-plan.js user@example.com growth --annual
+Local developmentBashsh tests/run-all.sh                                           # Fast checks: syntax, unit, security, links
+python3 tools-src/gen_css.py                                  # Rebuild frontend/css/styles.css from css-src/
+python3 tools-src/gen_pages.py                                # Regenerate tool pages
+ESBUILD=/path/to/esbuild ./build.sh                           # Minified build -> dist/frontend
+python3 tools-src/gen_plans.py && node tests/pricing.test.js  # Run after editing pricing/plans.json
+Always edit styles inside css-src/, not the compiled styles.css.Browser tests live in tests/harness (Playwright + headless Chromium with stubbed providers). See tests/harness/README.md to run them.All updates are logged in CHANGES.md.Notes & limitationsSecurity: Never put API keys in frontend/. Review firestore.rules before going live. The optional right-click/DevTools blocker (guard.js) is only a light deterrent—don't rely on it for security.Scoring & AI: Effort/impact labels and audit scores are practical rules of thumb, not exact ranking formulas. AI responses change from run to run, so focus on trends rather than single snapshots.Testing: Automated tests use stubbed providers; do a quick end-to-end check with your real keys before launching.Fonts: PDF exports currently use a Latin-only font, so non-Latin characters get simplified.Still on the roadmap: Google AI Mode tracking and scheduled automatic AI-visibility re-checks.ContributingPRs and issues are always welcome. If you want to change something big, open an issue first so we can chat through it.Fork the repo and create a branch.Run sh tests/run-all.sh and the browser tests for whatever you touched.Log your changes in CHANGES.md and submit a pull request.If you spot a security bug, please report it privately through GitHub's Security tab instead of opening a public issue.Author & LicenseMade by Rohan.
